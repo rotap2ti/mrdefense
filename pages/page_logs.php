@@ -1,0 +1,122 @@
+<?php
+// pages/page_logs.php 
+if (!defined('ABSPATH')) { exit; }
+
+function mrdef_render_logs() {
+    if (!current_user_can('manage_options')) { return; }
+    
+    $get_log = isset($_GET['log']) ? $_GET['log'] : null;
+    
+    $logs = mrdef_db_get_logs(null,$get_log); // Mantém a chamada original para a tabela
+    $monthly_data = mrdef_db_get_logs_monthly_data(null,$get_log); // Nova chamada para os dados do gráfico
+    
+    // Processa os dados para o formato ApexCharts
+    $categories = array_column($monthly_data, 'month');
+    $series_data = array_column($monthly_data, 'count');
+
+    wp_enqueue_style('mrdef-admincss',                  MRDEF_PLUGIN_URL . 'assets/css/admin.css',                      [], MRDEF_VERSION);
+    wp_enqueue_style('mrdef-card',                      MRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',                 ['mrdef-admincss'], MRDEF_VERSION);
+    wp_enqueue_style('mrdef-bootstrap.min',             MRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',      [], '5.3.8', 'all');
+    wp_enqueue_style('mrdef-dataTables.bootstrap5.min', MRDEF_PLUGIN_URL . 'assets/css/externo_dataTables.bootstrap5.min.css', [], '1.13.6', 'all');
+    
+    
+    wp_enqueue_script('datatables-js',      MRDEF_PLUGIN_URL . 'assets/js/externo_jquery.dataTables.min.js', ['jquery'], null, true);
+    wp_enqueue_script('datatables-bs-js',   MRDEF_PLUGIN_URL . 'assets/js/externo_dataTables.bootstrap5.min.js', ['datatables-js'], null, true);
+
+    // ApexCharts (CDN) - NOVO
+    wp_enqueue_script('apexcharts-js', MRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js', [], null, true);
+
+    ?>
+    <div class="wp-mrdef container-fluid mt-3">
+        <h1>(Logs) Detalhes e Monitoramento</h1>
+        <div id="mrdefLogRegChart" style="height: 300px; width: 100%;"></div>
+
+        <div class="row">
+            <div class="col-12"> 
+                    <div class="card-header">Logs</div>
+                    <div class="card-body table-responsive">
+                        <table id="mrdefLogRegTable" class="table table-striped wpipf-log-table">
+                            <thead>
+                                <tr>
+                                    <?php if(isset($_GET['log'])) echo "<th class=\"col-qty\">Qtde</th>"; ?> 
+                                    <th class="col-ip">IP</th>
+                                    <th class="col-date">Data/Hora</th>
+                                    <th class="col-url">URL</th>
+                                    <th class="col-ua">User-Agent</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            <?php foreach ($logs as $log): ?>
+                                <tr>
+                                <?php if(isset($_GET['log'])) echo "<td class=\"text-center\">". esc_html($log['qtde']) ."</td>"; ?>
+                                    <td><?php echo esc_html($log['ipv4']); ?></td>
+                                    <td><?php echo esc_html($log['data']); ?></td>
+                                    <td class="text-break"><?php echo esc_html($log['r_uri']); ?></td>
+                                    <td class="text-break"><?php echo esc_html($log['browser']); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+        </div>
+    </div>
+    <script>
+    jQuery(document).ready(function($){
+        $('#mrdefLogRegTable').DataTable({
+            pageLength: 50,
+            order: [[1, 'desc']],
+            language: {
+                url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
+            }
+        });
+        
+        var monthlyCategories = <?php echo json_encode($categories); ?>;
+        var monthlySeriesData = <?php echo json_encode($series_data); ?>;
+
+        var options = {
+            chart: {
+                type: 'line',
+                height: 300,
+                toolbar: {
+                    show: true
+                }
+            },
+            series: [{
+                name: 'Tentativas',
+                data: monthlySeriesData
+            }],
+            xaxis: {
+                categories: monthlyCategories,
+                title: {
+                    text: 'Mês'
+                }
+            },
+            yaxis: {
+                title: {
+                    text: 'Quantidade de Tentativas'
+                }
+            },
+            title: {
+                text: 'Logs de Força Bruta por Mês',
+                align: 'center'
+            },
+            tooltip: {
+                y: {
+                    formatter: function (val) {
+                        return val + " tentativas"
+                    }
+                }
+            }
+        };
+        
+        if (typeof ApexCharts !== 'undefined') {
+            var chart = new ApexCharts(document.querySelector("#mrdefLogRegChart"), options);
+            chart.render();
+        } else {
+            console.error("ApexCharts não está carregado. Verifique o enfileiramento do script.");
+        } 
+    });
+    </script>
+    <?php
+}

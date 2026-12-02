@@ -1,0 +1,16 @@
+{
+  "name": "rotaparalela/mr-defense",
+  "description": "WordPress firewall and access control plugin",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=8.0",
+    "ext-fileinfo": "*",
+    "ext-gd": "*",
+    "ext-mbstring": "*",
+    "gregwar/captcha": "^1.2"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

@@ -1,0 +1,75 @@
+/* assets/css/admin.css */
+#mrdef-admin * {
+    box-sizing: border-box;
+    all: unset;
+    all: revert;
+    all: none;
+}
+
+.wp-core-ui select {
+    max-width: unset; 
+    max-width: revert; 
+    max-width: none; 
+}
+/*
+|* .wrap .card { box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+|* .table .text-break { word-break: break-word; }
+*/
+
+.mrdef-doc-block {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+}
+.mrdef-doc-block h3 {
+    margin-top: 0;
+    cursor: pointer;
+}
+.mrdef-doc-content {
+    margin-top: 10px;
+}
+#mrdef-doc-search {
+    width: 100%;
+    max-width: 210px;
+    margin-bottom: 0;
+    margin-top: .5rem;
+}
+
+.wpipf-log-table {
+    table-layout: auto;
+    width: 100%;
+}
+
+.wpipf-log-table th,
+.wpipf-log-table td {
+    vertical-align: top;
+}
+
+/* Colunas pequenas */
+.wpipf-log-table .col-qty {
+    width: 60px;
+    text-align: center;
+}
+
+.wpipf-log-table .col-ip {
+    width: auto;
+}
+
+.wpipf-log-table .col-date {
+    width: 160px;
+}
+
+/* Colunas grandes */
+.wpipf-log-table .col-url {
+    width: 30%;
+}
+
+.wpipf-log-table .col-ua {
+    width: auto;
+}
+
+
+.pull-left{ float: left!important; }
+.pull-right{ float: right!important; }

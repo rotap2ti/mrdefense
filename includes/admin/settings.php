@@ -1,0 +1,509 @@
+<?php  
+// includes/admin/settings.php
+if (!defined('ABSPATH')) { exit; } 
+
+function mrdef_render_settings() {
+    $save = null;
+    if (!current_user_can('manage_options')) { return; }
+
+    wp_enqueue_style('mrdef-admincss',      MRDEF_PLUGIN_URL . 'assets/css/admin.css',                      [], MRDEF_VERSION);
+    wp_enqueue_style('mrdef-card',          MRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',                 ['mrdef-admincss'], MRDEF_VERSION);
+    wp_enqueue_style('mrdef-select',        MRDEF_PLUGIN_URL . 'assets/css/mrdef-select.css',               ['mrdef-admincss'], MRDEF_VERSION);
+    wp_enqueue_style('mrdef-bootstrap.min', MRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',      [], '5.3.8', 'all');    
+
+    wp_enqueue_script('apexcharts-js', MRDEF_PLUGIN_URL . 'assets/js/externo_bootstrap.bundle.min.js', [], null, true);
+    
+    $ip = mrdef_get_client_ip();
+    if (isset($_POST['mrdef_save_config'])) {
+        check_admin_referer('mrdef_settings_nonce');
+        $mrdef_bin = [
+            'mrdef_enabled',
+            'mrdef_2fa_enabled',
+            'mrdef_enable_httponly',
+            'mrdef_abuseipdb_register_reputation',
+            'mrdef_allow_residential_only',
+            'mrdef_block_admin_ajax',
+            'mrdef_block_wp_admin',
+            'mrdef_bruteforce_register',
+            'mrdef_enable_heuristics',
+            'mrdef_enable_useragent_filter',
+            'mrdef_reputation_enabled',
+            'mrdef_vpn_proxy_block_enabled',
+            'mrdef_webhook_enabled'
+        ];
+        foreach ($mrdef_bin as $bin) { 
+            update_option( $bin, (!empty($_POST[$bin]) && $_POST[$bin] === 'on') ? 1 : 0, false );
+        }
+
+
+
+$mrdef_val = [
+    'mrdef_telegram_chat_id',
+    'mrdef_telegram_token',
+    'mrdef_api_geo_tkn',
+    'mrdef_abuseipdb_token',
+    'mrdef_abuseipdb_min_reputation',
+    'mrdef_limit_user_agent_name',
+    'mrdef_block_mode_level',
+    'mrdef_heuristic_level',
+    'mrdef_register_log_level',
+    'mrdef_2fa_telegram_chat_id',
+    'mrdef_2fa_telegram_token',
+];
+
+
+        foreach ($mrdef_val as $opt) {
+            if((!empty($_POST[$opt]) && $_POST[$opt] !== null)) {
+                update_option( $opt, $_POST[$opt], false );
+            }
+        }
+        $trusted_proxy_raw = sanitize_textarea_field(wp_unslash($_POST['mrdef_trusted_proxy_ips'] ?? ''));
+        $trusted_proxy_ips = preg_split('/[\r\n,]+/', $trusted_proxy_raw);
+        $trusted_proxy_ips = array_values(array_unique(array_filter(array_map('trim', $trusted_proxy_ips), static fn($proxy_ip) => filter_var($proxy_ip, FILTER_VALIDATE_IP))));
+        update_option('mrdef_trusted_proxy_ips', $trusted_proxy_ips, false);
+        $save = true;
+    }
+    if (isset($_POST['mrdef_add_my_ip'])) {
+        check_admin_referer('mrdef_settings_nonce');
+        mrdef_db_add_ip($ip, 'white', 'não', '0');
+        echo '<div class="updated"><p>Seu IP foi adicionado à Whitelist.</p></div>';
+    }
+    if(mrdef_is_listed($ip, "white", "não")) {
+        $isdisable = " disabled";
+        $message = "IP já adicionado a Whitelist";
+    } else {
+        $isdisable = "";
+        $message = "Adicionar à Whitelist"; 
+    }
+?>
+<div class="wp-mrdef container-fluid pe-4">
+    <h1 class="mb-4">Mr Defense – Configurações Avançadas</h1>
+    <form method="post">
+        <input type="hidden" name="action" value="mrdef_save_settings">
+        <?php wp_nonce_field('mrdef_settings_nonce'); ?>
+
+        <?php if($save !== null) echo '<div class="row"> 
+            <div class="col-lg-6 offset-lg-3 col-md-6 offset-md-3 col-sm-6 offset-sm-3 text-center">
+                <div class="alert alert-info shadow-sm">Alterações aplicadas com sucesso. </div>
+            </div>
+        </div>'; ?> 
+        <div class="row">
+            <div class="col-lg-12 h-100">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">🔐 Proteções</div>
+                    <div class="card-body">
+                        <div class="row"> <?php
+                            // Lista única de toggles — compartilhada com o painel do bot do Telegram
+                            // (veja includes/telegram/panel.php -> mrdef_get_toggle_labels()).
+                            $labels = mrdef_get_toggle_labels();
+                            
+                            function disabled_blk_adm ($val) {
+                                if((($val == "mrdef_block_wp_admin") || ($val == "mrdef_enabled")) && (!mrdef_is_listed(mrdef_get_client_ip(), "white", "não"))) echo "disabled";
+                            }
+                            
+                            $i = 0;
+                            foreach ($labels as $k => $v): ?> 
+                                <div class="form-check col-lg-3 col-md-4 col-sm-6">
+                                    <input class="form-check-input" type="checkbox" style="float: none;" name="<?php echo $k; ?>" <?php checked(get_option($k, 1)); ?> id="flexCheck<?php echo $i; ?>" <?php disabled_blk_adm ($k); ?>> 
+                                    <label class="form-check-label" for="flexCheck<?php echo $i; ?>"><?php echo esc_html($v); ?></label>
+                                </div>
+                            <?php $i++; endforeach; ?> 
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-6 d-flex flex-column gap-3 h-100">
+                <!-- Lista Branca -->
+                <div class="card shadow-sm mb-4 h-100">
+                    <div class="card-header bg-secondary text-white">⚙️ Lista Branca</div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-6 col-md-6 col-sm-6">
+                                <div class="mb-3">
+                                    <label>Seu IP Atual</label>
+                                    <input type="text" class="form-control add-whiteval" value="<?php echo esc_attr($ip); ?>" disabled>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-md-6 col-sm-6">
+                                <label></label>
+                                <input type="button" style="display: block;" class="btn btn-primary add-whitebtn" data-ip="<?php echo esc_attr($ip); ?>" <?php echo $isdisable; ?> value="<?php echo esc_html($message); ?>" />
+                            </div>
+                        </div>
+                        <?php wp_nonce_field('mrdef_add_my_ip_nonce', 'mrdef_add_my_ip_nonce'); ?>
+                        <div class="mrdef-white-msg mt-2"></div>
+                    </div>
+                </div>
+                <!-- Lista Branca -->
+                <!-- Avançado -->
+                <div class="card shadow-sm mb-4 h-100">
+                    <div class="card-header bg-dark text-white">🌐 Avançado</div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-6 col-md-6 col-sm-12">
+                                <label>Modo de Bloqueio</label>
+                                <select class="form-select w-100" name="mrdef_block_mode_level">
+                                    <option>Selecione</option>
+                                    <option value="soft" <?php selected(get_option('mrdef_block_mode_level', ''), 'soft'); ?>>Liberar todos os IPs</option>
+                                    <option value="midl" <?php selected(get_option('mrdef_block_mode_level', ''), 'midl'); ?>>Liberar IPs fora do AbuseIP</option>
+                                    <option value="hard" <?php selected(get_option('mrdef_block_mode_level', ''), 'hard'); ?>>Liberar somente WhiteList</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-6 col-md-6 col-sm-12">
+                                <label>Nível de Heurística</label>
+                                <select class="form-select w-100" name="mrdef_heuristic_level">
+                                    <option>Selecione</option>
+                                    <option value="easy" <?php selected(get_option('mrdef_heuristic_level', ''), 'easy'); ?>>Baixo</option>
+                                    <option value="midl" <?php selected(get_option('mrdef_heuristic_level', ''), 'midl'); ?>>Médio</option>
+                                    <option value="high" <?php selected(get_option('mrdef_heuristic_level', ''), 'high'); ?>>Alto</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-6 col-md-6 col-sm-6">
+                                    <label>Tamanho User Agente </label>
+                                    <input type="number" name="mrdef_limit_user_agent_name" class="form-control" id="quantity" min="0" max="100" value="<?php echo get_option('mrdef_limit_user_agent_name', ''); ?>">
+                            </div>
+                            <div class="col-lg-6 col-md-6 col-sm-12">
+                                <label>Tipo de Log</label>
+                                <select class="form-select w-100" name="mrdef_register_log_level">
+                                    <option>Selecione</option>
+                                    <option value="basic" <?php selected(get_option('mrdef_register_log_level', ''), 'basic'); ?>>Básico</option>
+                                    <option value="detailed" <?php selected(get_option('mrdef_register_log_level', ''), 'detailed'); ?>>Detalhado</option>
+                                    <option value="full" <?php selected(get_option('mrdef_register_log_level', ''), 'full'); ?>>Completo</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-3"><label for="mrdef_trusted_proxy_ips">IPs de proxies confiáveis</label><textarea class="form-control" rows="3" id="mrdef_trusted_proxy_ips" name="mrdef_trusted_proxy_ips" placeholder="Um IP por linha"><?php echo esc_textarea(implode("\n", (array) get_option('mrdef_trusted_proxy_ips', []))); ?></textarea><small>Deixe vazio se o servidor não estiver atrás de um proxy reverso. Os cabeçalhos encaminhados só serão aceitos desses IPs.</small></div>
+                    </div>
+                </div>
+                <!-- Avançado -->
+            </div>
+            <div class="col-lg-6 d-flex flex-column gap-3 h-100">
+                
+                                <!-- Web Hooks -->
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">⚙️ Web Hooks</div>
+                    <div class="card-body">
+                        <?php $define_navs = "flex-sm-fill text-sm-center flex-md-fill text-md-center flex-lg-fill text-lg-center ";?>
+                        <!-- Nav Tabs / Web Hooks-->
+                        <ul class="nav flex-column flex-lg-row flex-md-row flex-sm-row nav-tabs" id="myTab" role="tablist">
+                            <li class="<?php echo $define_navs; ?>nav-item" role="presentation">
+                                <a class="nav-link active" id="telegram-tab" data-bs-toggle="tab" data-bs-target="#telegram" type="button" role="tab" aria-controls="telegram" aria-selected="true"> Telegram </a>
+                            </li>
+                            <li class="<?php echo $define_navs; ?>nav-item" role="presentation">
+                                <a class="nav-link" id="tfa-tab" data-bs-toggle="tab" data-bs-target="#tfa" type="button" role="tab" aria-controls="tfa" aria-selected="false"> 2FA </a>
+                            </li>
+                            <li class="<?php echo $define_navs; ?>nav-item" role="presentation">
+                                <a class="nav-link" id="geoip-tab" data-bs-toggle="tab" data-bs-target="#geoip" type="button" role="tab" aria-controls="geoip" aria-selected="false"> GEO IP </a>
+                            </li>
+                            <li class="<?php echo $define_navs; ?>nav-item" role="presentation">
+                                <a class="nav-link" id="abuseip-tab" data-bs-toggle="tab" data-bs-target="#abuseip" type="button" role="tab" aria-controls="abuseip" aria-selected="false"> AbuseIP </a>
+                            </li>
+                        </ul>
+                        <!-- Nav Tabs -->
+
+                        <!-- Tab Content / Web Hooks-->
+                        <div class="tab-content border-0" id="myTabContent">
+                            <div class="tab-pane fade show active" id="telegram" role="tabpanel" aria-labelledby="telegram-tab">
+                                <!-- TELEGRAM -->
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label>ID Telegram</label>
+                                            <input type="text" class="form-control tchat_id_value" name="mrdef_telegram_chat_id" value="<?php echo get_option('mrdef_telegram_chat_id', ''); ?>">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>Token</label>
+                                            <input type="text" class="form-control ttoken_value" name="mrdef_telegram_token" value="<?php echo get_option('mrdef_telegram_token', ''); ?>">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>&nbsp;</label>
+                                            <button type="button" class="form-control btn btn-outline-primary send-telegram"<?php if(!(int)get_option('mrdef_webhook_enabled', 1)) echo " disabled"?>>TESTE DE ENVIO DE MENSAGEM</button>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>&nbsp;</label>
+                                            <button type="button" class="form-control btn btn-outline-dark register-webhook">🔗 ATIVAR BOT (REGISTRAR WEBHOOK)</button>
+                                            <small class="text-muted d-block mt-1">Endpoint: <code><?php echo esc_html(function_exists('mrdef_telegram_webhook_url') ? mrdef_telegram_webhook_url() : ''); ?></code></small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br>
+                                <p> A criação do Token para uso do bot do telegram, pode ser pesquisado na internet.<br>
+                                O principal meio é através do BotFather, que concentra todas as ferramentas necessárias para criação e elaboração de um bot.<br>
+                                Através do BotFather, copie ID e o token que foi gerado, cole cada um em seus respectivos campos.<br>
+                                Depois de salvar Token e ID, clique em "ATIVAR BOT" uma vez — isso registra o endpoint acima no Telegram. Envie <code>/painel</code> para o bot para controlar as proteções por lá.
+                                </p>
+                                <!-- TELEGRAM -->
+                            </div>
+                            <!-- div class="tab-pane fade" id="tfa" role="tabpanel" aria-labelledby="tfa-tab" -->
+<div class="tab-pane fade" id="tfa" role="tabpanel" aria-labelledby="tfa-tab">
+    <!-- 2FA -->
+    <div class="card">
+        <div class="card-body">
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="mrdef_2fa_enabled" id="mrdef_2fa_enabled" <?php checked(get_option('mrdef_2fa_enabled', 0)); ?>>
+                <label class="form-check-label" for="mrdef_2fa_enabled">Exigir código do Telegram após usuário/senha corretos</label>
+            </div>
+            <div class="mb-3">
+                <label>ID Telegram</label>
+                <input type="text" class="form-control tfa_chat_id_value" name="mrdef_2fa_telegram_chat_id" value="<?php echo esc_attr(get_option('mrdef_2fa_telegram_chat_id', '')); ?>">
+            </div>
+            <div class="mb-3">
+                <label>Token</label>
+                <input type="text" class="form-control tfa_token_value" name="mrdef_2fa_telegram_token" value="<?php echo esc_attr(get_option('mrdef_2fa_telegram_token', '')); ?>">
+            </div>
+        </div>
+    </div>
+    <br>
+    <p>
+        ID e Token de um bot do Telegram dedicado ao envio do código de verificação (2FA) no login do wp-admin. Pode ser o mesmo bot da aba "Telegram" ou um bot separado.
+    </p>
+    <!-- 2FA -->
+</div>
+                            <!-- /div -->
+                            <div class="tab-pane fade" id="geoip" role="tabpanel" aria-labelledby="geoip-tab">
+                                <!-- GEO IP -->
+                                <div class="card">
+                                    <div class="card-body">
+                                            <div class="mb-3">
+                                                <label>Geo IP Token</label>
+                                                <input type="text" class="form-control ipgeo_value" name="mrdef_api_geo_tkn" value="<?php echo get_option('mrdef_api_geo_tkn', ''); ?>">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label>&nbsp;</label>
+                                                <button  type="button" class="form-control btn btn-outline-success test-ipgeo">TESTE DE CONFIGURAÇÃO IPGEO</button>
+                                            </div>
+                                    </div>
+                                </div>
+                                <br>
+                                <p>
+                                    Para gerar o token do GEO IP, será necessário se cadastrar no site: https://app.ipgeolocation.io/signup <br>
+                                    Após o cadastro seguir o passo a passo parar gerar um token, e cole no campo Token.<br>
+                                    Para validade se o token está correto e funcional, salve as configurações e clique no botão "TESTE DE CONFIGURAÇÃO IPGEO"
+                                </p>
+                                <!-- GEO IP -->
+                            </div>
+                            <div class="tab-pane fade" id="abuseip" role="tabpanel" aria-labelledby="abuseip-tab">
+                                <!-- Reputação -->
+                                <div class="card">
+                                    <div class="card-body">
+                                        <?php if(get_option("mrdef_reputation_enabled", '') === 0) $reput_disabled = " disabled"; else $reput_disabled = ""; ?>
+                                        <div class="mb-3">
+                                            <label>Abuse API Token</label>
+                                            <input type="text" name="mrdef_abuseipdb_token" class="form-control abuseipdb_value" value="<?php echo get_option('mrdef_abuseipdb_token', ''); ?>"<?php echo $reput_disabled; ?>>
+                                        </div>
+                                        <div class="row mb-3 align-items-end">
+                                            <div class="mb-3 col-6">
+                                                <label for="quantity" class="form-label">Limite</label>
+                                                <input type="number" name="mrdef_abuseipdb_min_reputation" class="form-control" id="quantity" min="0" max="100" value="<?php echo get_option('mrdef_abuseipdb_min_reputation', ''); ?>"<?php echo $reput_disabled; ?>>
+                                            </div>
+                                        
+                                            <div class="mb-3 col-6 d-flex align-items-end">
+                                                <div class="form-check">
+                                                    <input type="checkbox" name="mrdef_abuseipdb_register_reputation" class="form-check-input" id="flexCheck_reg_reput" <?php if((int)get_option("mrdef_abuseipdb_register_reputation", '') === 1) echo "checked"; ?><?php echo $reput_disabled; ?>>
+                                                    <label class="form-check-label" for="flexCheck_reg_reput">Registrar IPs?</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>&nbsp;</label>
+                                            <button  type="button" class="form-control btn btn-outline-danger test-abuseip">TESTE DE CONFIGURAÇÃO ABUSE</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br>
+                                <p>
+                                    Para gerar um token para validação de reputação, será necessário criar uma conta no site: https://www.abuseipdb.com/pricing<br>
+                                    Escolha o tipo de conta que acredita ser compatível com seu site, podendo ser gratuita ou paga. 
+                                </p>
+                                <!-- Reputação -->
+                            </div>
+                            Todas as contas utilizadas, podem ser utilizadas no formato de custo gratuito. Demais ferramentas serão incluidas sem cobrança, podendo ser necessário criar novas contas.
+                        </div>
+                        <!-- Tab Content -->
+                    </div>
+                </div>
+                <!-- Web Hooks -->
+            </div>
+        </div>
+        <br>  
+        <br>
+        <div class="row">
+            <div class="col-lg-6 offset-lg-3 col-md-6 offset-md-3 col-sm-6 offset-sm-3 text-center">
+                <button name="mrdef_save_config" class="btn btn-success btn-lg">💾 Salvar Configurações</button>
+            </div>
+        </div>
+    </form>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="mrdefToastContainer"></div>
+</div>
+
+<script type="text/javascript">
+jQuery(document).ready(function ($) {
+    $('.test-ipgeo').on('click', function (e) {
+        e.preventDefault();
+        const btn = $(this);
+        const val = $('.ipgeo_value').val();
+        btn.prop('disabled', true).text('Consultando...');
+        $.post(ajaxurl, {
+            action: 'mrdef_test_ipgeo',
+            token: val
+        })
+        .done(function (response) {
+            if (response.success) {
+                const data = response.data;
+                alert(
+                    "✅ API GEO IP Retornou sucesso.\n\nPode salvar as configurações."
+                );
+            } else {
+                alert(
+                    '❌ Falha no teste\n\n' +
+                    (response.data.message || 'Erro desconhecido')
+                );
+            }
+        })
+        .fail(function () {
+            alert('⚠️ Erro de comunicação AJAX com o servidor.');
+        })
+        .always(function () {
+            btn.prop('disabled', false).text('TESTE DE CONFIGURAÇÃO IPGEO');
+        });
+    });
+    $('.send-telegram').on('click', function (e) {
+        e.preventDefault();
+        const btn = $(this);
+        btn.prop('disabled', true).text('Enviando...');
+        const tch = $(".tchat_id_value").val();
+        const tto = $(".ttoken_value").val();
+        $.post(ajaxurl, {
+            action: 'mrdef_test_telegram',
+            chd: tch,
+            api: tto
+        }) 
+        .done(function (response) {
+            if (response.success) {
+                alert('✅ Telegram respondeu com sucesso.\nMensagem entregue.');
+            } else {
+                alert('❌ Telegram recusou o envio.\nMotivo: ' + response.data.message);
+            }
+
+        })
+        .fail(function () {
+            alert('⚠️ Erro de comunicação AJAX com o servidor.');
+        })
+        .always(function () {
+            btn.prop('disabled', false).text('TESTE DE ENVIO DE MENSAGEM');
+        });
+    });
+    $('.register-webhook').on('click', function (e) {
+        e.preventDefault();
+        const btn = $(this);
+        btn.prop('disabled', true).text('Registrando...');
+        $.post(ajaxurl, {
+            action: 'mrdef_register_webhook',
+            _wpnonce: $('input[name="_wpnonce"]').val()
+        })
+        .done(function (response) {
+            if (response.success) {
+                alert('✅ ' + response.data.message);
+            } else {
+                alert('❌ ' + (response.data.message || 'Erro desconhecido'));
+            }
+        })
+        .fail(function () {
+            alert('⚠️ Erro de comunicação AJAX com o servidor.');
+        })
+        .always(function () {
+            btn.prop('disabled', false).text('🔗 ATIVAR BOT (REGISTRAR WEBHOOK)');
+        });
+    });
+    $('.test-abuseip').on('click', function (e) { 
+        e.preventDefault();
+        const btn = $(this);
+        const val = $(".abuseipdb_value").val();
+        btn.prop('disabled', true).text('Enviando...');
+        $.post(ajaxurl, {
+            action: 'mrdef_test_abuseip',
+            token: val
+        }) 
+        .done(function (response) {
+
+            if (response.success) {
+                alert('✅ Teste realizado com sucesso.');
+            } else {
+                alert('❌ Chave não aceita.\nMotivo: ' + response.data.message);
+            }
+        })
+        .fail(function () {
+            alert('⚠️ Erro de comunicação AJAX com o servidor.');
+        })
+        .always(function () {
+            btn.prop('disabled', false).text('TESTE DE CONFIGURAÇÃO ABUSE');
+        });
+    });
+});
+</script>
+<script>
+jQuery(function ($) {
+    $('.add-whitebtn').on('click', function (e) {
+        e.preventDefault();
+        const btn   = $(this);
+        const ip    = btn.data('ip');
+        const nonce = $('input[name="mrdef_add_my_ip_nonce"]').val();
+        const msg   = $('.mrdef-white-msg');
+        if (!ip) {
+            msg.html('<div class="alert alert-warning">IP inválido.</div>');
+            return;
+        }
+        btn.prop('disabled', true).text('Adicionando...');
+        msg.empty();
+        $.ajax({
+            url: ajaxurl,
+            method: 'POST',
+            dataType: 'json',
+            data: {
+                action: 'mrdef_add_my_ip_ajax',
+                ip: ip,
+                nonce: nonce
+            }
+        })
+        .done(function (response) {
+
+            if (response.success) {
+
+                msg.html(
+                    '<div class="alert alert-success">' +
+                        response.data.message +
+                    '</div>'
+                );
+
+                btn.text('IP já autorizado');
+
+            } else {
+
+                msg.html(
+                    '<div class="alert alert-danger">' +
+                        (response.data || 'Erro desconhecido') +
+                    '</div>'
+                );
+
+                btn.prop('disabled', false).text('Adicionar IP');
+
+            }
+
+        })
+        .fail(function (jqXHR, textStatus, errorThrown) {
+            console.error('AJAX Error:', textStatus, errorThrown, jqXHR.responseText);
+            msg.html(
+                '<div class="alert alert-danger">' +
+                    'Erro de comunicação com o servidor.' +
+                '</div>'
+            );
+            btn.prop('disabled', false).text('Adicionar IP');
+        });
+    });
+});
+</script>
+<?php
+}

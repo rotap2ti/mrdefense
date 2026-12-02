@@ -1,0 +1,27 @@
+# Credenciais e configurações sensíveis
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+secrets.json
+AGENTS.MD
+
+# Dependências
+/vendor/
+node_modules/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Backups
+*.bak
+*.old
+*.backup
+
+# Logs
+*.log
