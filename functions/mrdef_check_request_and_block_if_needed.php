@@ -8,7 +8,7 @@ function mrdef_check_request_and_block_if_needed($ip) {
     if (mrdef_is_listed($ip, "white", "não")) { return; }
     if (mrdef_is_listed($ip, "black", "sim")) {
         mrdef_bruteforce_record_denial($ip);
-        mrdef_die_blocked($ip, 'Blacklist');
+        mrdef_die_blocked($ip, 'Blacklist', false, null, true);
     }
 
     // Reputação/Anonimato (placeholder de integração por API)

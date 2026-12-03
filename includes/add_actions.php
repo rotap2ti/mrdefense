@@ -9,13 +9,15 @@ add_action('admin_menu', function () {
     add_menu_page( 'Mr Defense', 'Mr Defense',                                                      $cap, $slug,    'mrdef_render_dashboard', 'dashicons-shield', 65 );
     add_submenu_page($slug, 'Dashboard',                        'Dashboard',                        $cap, $slug,                    'mrdef_render_dashboard');
     add_submenu_page($slug, 'Controle de Acesso',               'Controle de Acesso',               $cap, 'mrdef-access-control',   'mrdef_render_access_control');
-    add_submenu_page($slug, '(Logs) Detalhes e Monitoramento',  '(Logs) Detalhes e Monitoramento',  $cap, 'mrdef-logs',             'mrdef_render_logs');
-    add_submenu_page($slug, '(Logs )Batch REST',                '(Logs) Ataques Batch REST',        $cap, 'mr-defense-batch',       'mrdef_render_batch_logs');
-    add_submenu_page($slug, '(Logs) Brute Force',               '(Logs) Ataques de Força Bruta',    $cap, 'mrdef-bforce',           'mrdef_render_bforce');
-    add_submenu_page($slug, '(Logs) Brute Force',               '(Logs) Ataques XML RPC',           $cap, 'mrdef-xmlrpc',           'mrdef_render_lxml');
+    add_submenu_page($slug, 'Logs',                              'Logs',                             $cap, 'mrdef-log-group',        'mrdef_render_logs');
+    add_submenu_page('mrdef-log-group', 'Detalhes e Monitoramento', 'Detalhes e Monitoramento',       $cap, 'mrdef-logs',             'mrdef_render_logs');
+    add_submenu_page('mrdef-log-group', 'Ataques Batch REST',    'Ataques Batch REST',               $cap, 'mr-defense-batch',       'mrdef_render_batch_logs');
+    add_submenu_page('mrdef-log-group', 'Ataques de Força Bruta','Ataques de Força Bruta',           $cap, 'mrdef-bforce',           'mrdef_render_bforce');
+    add_submenu_page('mrdef-log-group', 'Ataques XML RPC',       'Ataques XML RPC',                  $cap, 'mrdef-xmlrpc',            'mrdef_render_lxml');
     add_submenu_page($slug, 'Considerações',                    'Agradecimentos',                   $cap, 'mrdef-thakyou',          'mrdef_render_thakyou');
     add_submenu_page($slug, 'Configurações',                    'Configurações',                    $cap, 'mrdef-settings',         'mrdef_render_settings');
     add_submenu_page($slug, 'Mensagens',                         'Mensagens',                         $cap, 'mrdef-messages',         'mrdef_render_messages');
+    add_submenu_page($slug, 'Páginas de bloqueio',               'Páginas de bloqueio',               $cap, 'mrdef-block-pages',      'mrdef_render_block_pages_admin');
     
 });
 
@@ -158,6 +160,8 @@ add_action('wp_ajax_mrdef_view_log', function () {
     wp_send_json_success(ob_get_clean());
 
 });
+
+add_action('wp_ajax_mrdef_batch_view_log', 'mrdef_ajax_batch_view_log');
 
 add_action('wp_ajax_mrdef_add_ip_control_ajax', 'mrdef_add_ip_control_ajax' );
 

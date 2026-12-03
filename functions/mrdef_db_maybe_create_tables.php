@@ -142,6 +142,8 @@ function mrdef_db_maybe_create_tables() {
         content_length BIGINT UNSIGNED NOT NULL DEFAULT 0,
         request_headers LONGTEXT NULL,
         post_data LONGTEXT NULL,
+        body_raw TINYINT(1) NOT NULL DEFAULT 0,
+        body_truncated TINYINT(1) NOT NULL DEFAULT 0,
         created_at DATETIME NOT NULL,
         PRIMARY KEY (id),
         KEY ip (ip),

@@ -49,30 +49,6 @@ function mrdef_cap_rqs_batch(): void
         $raw_body = substr($raw_body, 0, $max_body_size);
     }
 
-    $decoded = json_decode($raw_body, true);
-    if (!$was_truncated && json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-        $safe_payload = [
-            'parsed' => mrdef_batch_redact_sensitive($decoded),
-        ];
-    } elseif (!$was_truncated && stripos($content_type, 'application/x-www-form-urlencoded') !== false) {
-        parse_str($raw_body, $form_data);
-        $safe_payload = [
-            'parsed' => mrdef_batch_redact_sensitive($form_data),
-        ];
-    } else {
-        // Keep metadata for malformed/oversized payloads without persisting
-        // arbitrary raw content that could contain credentials.
-        $safe_payload = [
-            'body_omitted' => true,
-            'reason'       => $was_truncated ? 'size_limit' : 'not_valid_json',
-            'bytes'        => max($content_length, strlen($raw_body)),
-        ];
-    }
-
-    if ($was_truncated) {
-        $safe_payload['truncated'] = true;
-    }
-
     $headers = [];
     foreach ($_SERVER as $key => $value) {
         if (!str_starts_with($key, 'HTTP_') && !in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true)) {
@@ -89,30 +65,26 @@ function mrdef_cap_rqs_batch(): void
             ? mb_substr($value, 0, $limit, 'UTF-8')
             : substr($value, 0, $limit);
     };
-    $redact_url_query = static function (string $url): string {
-        return // preg_replace(
-        //    '/([?&][^=]*(?:nonce|token|secret|password|passwd|pwd|api.?key)[^=]*=)[^&#]*/i', '$1[REDACTED]', $url ) ?? 
-		$url;
-    };
-
     $headers_json = wp_json_encode($headers, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    $post_json    = wp_json_encode($safe_payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
     $inserted = $wpdb->insert(
         $table,
         [
             'ip'              => $truncate(sanitize_text_field($ip), 45),
             'method'          => $truncate(sanitize_text_field($method), 10),
-            'uri'             => $truncate($redact_url_query(esc_url_raw($request_uri)), 500),
+            'uri'             => $truncate(esc_url_raw($request_uri), 500),
             'user_agent'      => $truncate(sanitize_text_field($user_agent), 500),
-            'referer'         => $truncate($redact_url_query(esc_url_raw($referer)), 500),
+            'referer'         => $truncate(esc_url_raw($referer), 500),
             'content_type'    => $truncate(sanitize_text_field($content_type), 100),
             'content_length'  => $content_length,
             'request_headers' => $headers_json ?: '{}',
-            'post_data'       => $post_json ?: '{}',
+            // Preserve the exact request body bytes (up to the read limit above).
+            'post_data'       => $raw_body,
+            'body_raw'        => 1,
+            'body_truncated'  => $was_truncated ? 1 : 0,
             'created_at'      => current_time('mysql', true),
         ],
-        ['%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s']
+        ['%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%d', '%s']
     );
 
     if ($inserted === false) {

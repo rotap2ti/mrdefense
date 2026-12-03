@@ -52,7 +52,7 @@ function mrdef_login_geo_gate(): void {
     $ip = mrdef_get_client_ip();
     if (!$ip) { status_header(403); exit('Acesso negado.'); }
     if (mrdef_is_listed($ip, 'white', 'não')) return;
-    if (mrdef_is_listed($ip, 'black', 'sim')) { mrdef_die_blocked($ip, 'IP bloqueado após tentativas de login.'); }
+    if (mrdef_is_listed($ip, 'black', 'sim')) { mrdef_die_blocked($ip, 'IP bloqueado após tentativas de login.', false, 403, true); }
     $geo = mrdef_ip_geo_lookup($ip);
     if (strtolower((string) ($geo['country_code2'] ?? '')) !== 'br') {
         mrdef_die_blocked($ip, 'A página de login está disponível somente para IPs do Brasil ou da whitelist.');

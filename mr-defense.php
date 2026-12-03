@@ -36,7 +36,7 @@ $host = $_SERVER['HTTP_HOST']
     ?? 'localhost';
 
 define('MRDEF_VERSION',         '1.a.5');
-define('MRDEF_DB_VERSION',      '3');
+define('MRDEF_DB_VERSION',      '4');
 define('MRDEF_PLUGIN_FILE',     __FILE__);
 define('MRDEF_PLUGIN_DIR',      plugin_dir_path(__FILE__));
 define('MRDEF_PLUGIN_URL',      plugin_dir_url(__FILE__));
@@ -111,6 +111,7 @@ require_once MRDEF_PLUGIN_DIR . 'includes/admin/bforce.php';
 require_once MRDEF_PLUGIN_DIR . 'includes/admin/settings.php';
 require_once MRDEF_PLUGIN_DIR . 'includes/admin/twofactor.php'; 
 require_once MRDEF_PLUGIN_DIR . 'includes/admin/telegram-profile.php';
+require_once MRDEF_PLUGIN_DIR . 'includes/admin/block-pages.php';
 
 $prefix = 'mrdef_';
 $dir    = MRDEF_PLUGIN_DIR . 'functions/';
@@ -287,7 +288,9 @@ add_action('init', function () {
         mrdef_die_blocked(
             $ip,
             'Sem Acesso a Página.',
-            false
+            false,
+            null,
+            true
         );
     }
 
