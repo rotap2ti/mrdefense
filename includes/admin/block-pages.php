@@ -72,8 +72,22 @@ function mrdef_render_block_pages_admin(): void
     if (!current_user_can('manage_options')) { return; }
     $codes = mrdef_block_page_codes();
     $edit_code = isset($_GET['edit']) ? absint($_GET['edit']) : 0;
-    echo '<div class="wrap"><h1>Páginas de bloqueio HTTP</h1>';
+    $preview_code = isset($_GET['preview']) ? absint($_GET['preview']) : 0;
+    echo '<div class="wrap mrdef-block-pages"><header class="mrdef-page-hero"><span class="mrdef-page-eyebrow">RESPOSTAS E MODELOS HTTP</span><h1>Páginas de bloqueio HTTP</h1><p>Visualize, edite, exclua ou restaure páginas de erro.</p></header>';
     if (isset($_GET['updated'])) { echo '<div class="notice notice-success"><p>Operação concluída.</p></div>'; }
+    if (in_array($preview_code, $codes, true)) {
+        $preview_path = mrdef_block_page_path($preview_code);
+        $preview_content = $preview_path !== null && is_file($preview_path) && is_readable($preview_path) && !is_link($preview_path) ? file_get_contents($preview_path) : false;
+        if ($preview_content === false) {
+            $preview_path = mrdef_block_page_path($preview_code, true);
+            $preview_content = $preview_path !== null && is_file($preview_path) && is_readable($preview_path) && !is_link($preview_path) ? file_get_contents($preview_path) : '';
+            echo '<div class="notice notice-warning"><p>Arquivo personalizado ausente ou indisponível; exibindo o modelo padrão.</p></div>';
+        }
+        echo '<h2>Prévia da página HTTP ' . esc_html((string) $preview_code) . '</h2>';
+        echo '<p>Esta prévia é exibida em um quadro isolado e não altera a resposta do site.</p>';
+        echo '<iframe title="Prévia da página de bloqueio HTTP ' . esc_attr((string) $preview_code) . '" sandbox="" style="display:block;width:100%;height:700px;background:#fff;border:1px solid #c3c4c7" srcdoc="' . esc_attr(is_string($preview_content) ? $preview_content : '') . '"></iframe>';
+        echo '<p><a class="button" href="' . esc_url(admin_url('admin.php?page=mrdef-block-pages')) . '">Voltar à lista</a></p>';
+    }
     if (in_array($edit_code, $codes, true)) {
         $path = mrdef_block_page_path($edit_code);
         $content = $path !== null && is_file($path) && is_readable($path) && !is_link($path) && filesize($path) <= 131072 ? file_get_contents($path) : '';
@@ -90,7 +104,7 @@ function mrdef_render_block_pages_admin(): void
         $path = mrdef_block_page_path($code);
         $exists = $path !== null && is_file($path) && !is_link($path);
         $readable = $exists && is_readable($path);
-        echo '<tr><th class="check-column"><input type="checkbox" name="codes[]" value="' . esc_attr((string) $code) . '"></th><td>' . esc_html((string) $code) . '</td><td>' . esc_html($code . '.html') . '</td><td>' . esc_html(!$exists ? 'Ausente' : ($readable ? 'Disponível' : 'Sem permissão de leitura')) . '</td><td><a href="' . esc_url(add_query_arg(['page' => 'mrdef-block-pages', 'edit' => $code], admin_url('admin.php'))) . '">Editar</a></td></tr>';
+        echo '<tr><th class="check-column"><input type="checkbox" name="codes[]" value="' . esc_attr((string) $code) . '"></th><td>' . esc_html((string) $code) . '</td><td>' . esc_html($code . '.html') . '</td><td>' . esc_html(!$exists ? 'Ausente' : ($readable ? 'Disponível' : 'Sem permissão de leitura')) . '</td><td><a href="' . esc_url(add_query_arg(['page' => 'mrdef-block-pages', 'preview' => $code], admin_url('admin.php'))) . '">Visualizar</a> | <a href="' . esc_url(add_query_arg(['page' => 'mrdef-block-pages', 'edit' => $code], admin_url('admin.php'))) . '">Editar</a></td></tr>';
     }
     echo '</tbody></table><p><label for="mrdef-block-operation">Com seleção:</label> <select id="mrdef-block-operation" name="operation"><option value="delete">Excluir</option><option value="restore">Restaurar modelo padrão</option></select> <button class="button">Aplicar</button></p></form></div>';
 }

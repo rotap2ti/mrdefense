@@ -21,9 +21,8 @@ function mrdef_render_batch_logs() {
     wp_enqueue_script('apexcharts-js',    MRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js', [], null, true);
     wp_enqueue_script('mrdef-bootstrap-modal', MRDEF_PLUGIN_URL . 'assets/js/bootstrap.bundle.min.js', ['jquery'], MRDEF_VERSION, true);
     ?>
-    <div class="wp-mrdef container-fluid mt-3">
-        <h1>(Batch REST e wp-admin) Detalhes e Monitoramento</h1>
-        <p class="text-muted">Captura requisições POST de <code>/wp-json/batch/v1</code> e requisições não autenticadas dirigidas ao <code>wp-admin</code>. O corpo é armazenado sem mascaramento, até o limite de 1 MB por requisição.</p>
+    <div class="wp-mrdef container-fluid mrdef-report-page">
+        <header class="mrdef-report-heading"><h1>(Batch REST e wp-admin) Detalhes e Monitoramento</h1></header>
         <div id="mrdefBatchChart" style="height: 300px; width: 100%;"></div>
 
         <div class="row">

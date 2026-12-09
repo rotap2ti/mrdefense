@@ -227,9 +227,9 @@ function mrdef_render_lxml() {
 
     ?>
 
-    <div class="wp-mrdef container-fluid mt-3">
+    <div class="wp-mrdef container-fluid mrdef-report-page">
 
-        <h1>(XML-RPC) Detalhes e Monitoramento</h1>
+        <header class="mrdef-report-heading"><h1>(XML-RPC) Detalhes e Monitoramento</h1></header>
 
         <div
             id="mrdefLogRegChart"

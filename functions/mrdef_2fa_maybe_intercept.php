@@ -3,6 +3,9 @@
 if (!defined('ABSPATH')) { exit; }
 
 function mrdef_2fa_maybe_intercept($user, $username, $password) {
+    if (!(int) get_option('mrdef_enabled', 0)) {
+        return $user;
+    }
     if (!($user instanceof \WP_User)) {
         return $user;
     }

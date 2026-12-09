@@ -1,5 +1,6 @@
 // assets/js/admin.js
 document.addEventListener('DOMContentLoaded', function () {
+  let reloadAfterIpDelete = false;
   const addForm = document.getElementById('mrdefAddIpForm');
   const msgBox = document.getElementById('mrdefAddIpMsg');
   if (addForm) {
@@ -20,15 +21,36 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!confirm('Remover este IP?')) return;
       const id = this.getAttribute('data-id');
       const fd = new FormData();
-      fd.append('action', 'mrdef_db_delete_ip'); 
+      fd.append('action', 'mrdef_delete_ip_ajax');
       fd.append('nonce', mrdefVars.nonce);
       fd.append('id', id);
       fetch(mrdefVars.ajaxUrl, { method: 'POST', body: fd })
         .then(r => r.json())
         .then(json => {
-          alert(json.data);
-          if (json.success) { location.reload(); }
-        });
+          const message = json?.data?.message || (json.success ? 'IP removido com sucesso.' : 'Não foi possível remover o IP.');
+          reloadAfterIpDelete = Boolean(json.success);
+          showIpDeleteResult(message, json.success);
+        })
+        .catch(() => showIpDeleteResult('Erro de comunicação ao remover o IP.', false));
+    });
+  });
+
+  function showIpDeleteResult(message, success) {
+    const modal = document.getElementById('mrdefIpDeleteResult');
+    if (!modal) return;
+    modal.querySelector('.mrdef-modal-message').textContent = message;
+    modal.querySelector('.mrdef-modal-title').textContent = success ? 'Exclusão concluída' : 'Falha na exclusão';
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    modal.querySelector('.mrdef-modal-close').focus();
+  }
+
+  document.querySelectorAll('#mrdefIpDeleteResult .mrdef-modal-close').forEach(button => {
+    button.addEventListener('click', () => {
+      const modal = document.getElementById('mrdefIpDeleteResult');
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      if (reloadAfterIpDelete) location.reload();
     });
   });
 

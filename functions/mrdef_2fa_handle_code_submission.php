@@ -3,6 +3,9 @@
 if (!defined('ABSPATH')) { exit; }
 
 function mrdef_2fa_handle_code_submission() {
+    if (!(int) get_option('mrdef_enabled', 0)) {
+        return;
+    }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['mrdef_2fa_code'], $_POST['mrdef_2fa_token'])) {
         return;
     }

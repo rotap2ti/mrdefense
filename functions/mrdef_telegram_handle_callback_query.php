@@ -31,6 +31,13 @@ function mrdef_telegram_handle_callback_query(\Longman\TelegramBot\Entities\Call
 
     $turning_on = ((int) get_option($key, 1)) !== 1;
 
+    if ($turning_on && $key === 'mrdef_2fa_enabled' && !mrdef_telegram_authentication_is_available()) {
+        return $callback_query->answer([
+            'text'       => '⚠️ Valide o bot na página Configurações e preencha o ID e o Token da aba 2FA antes de ativar a autenticação.',
+            'show_alert' => true,
+        ]);
+    }
+
     if ($turning_on && mrdef_toggle_needs_whitelist_guard($key) && !mrdef_whitelist_has_entries()) {
         return $callback_query->answer([
             'text'       => "⚠️ Não dá pra ativar \"{$labels[$key]}\" com a Whitelist vazia — isso bloquearia o acesso ao wp-admin. Adicione um IP primeiro.",

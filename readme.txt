@@ -4,7 +4,7 @@ Tags: firewall, ip, security, brute-force, blacklist, whitelist, ajax, datacente
 Requires at least: 6.9
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -209,7 +209,6 @@ mr-defense/
 │  ├─ cli.php
 │  └─ admin/
 │     ├─ access-control.php
-│     ├─ admin-thankyou.php
 │     ├─ dashboard.php
 │     ├─ logs.php
 │     ├─ menu.php

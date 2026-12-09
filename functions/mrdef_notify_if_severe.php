@@ -2,10 +2,10 @@
 // functions/mrdef_notify_if_severe.php
 if (!defined('ABSPATH')) { exit; }
 
-function mrdef_notify_if_severe(string $ip, string $reason, ?string $bypass = null, array $test_args = []) {
+function mrdef_notify_if_severe(string $ip, string $reason, ?string $bypass = null, array $test_args = [], array $extra_values = []) {
 
     // Verifica se webhook está habilitado
-    if ((int) get_option('mrdef_webhook_enabled', 1) !== 1) {
+    if ((int) get_option('mrdef_webhook_enabled', 1) !== 1 && $bypass !== 'test') {
         return false;
     }
 
@@ -35,9 +35,10 @@ function mrdef_notify_if_severe(string $ip, string $reason, ?string $bypass = nu
     } else {
 
         $type = mrdef_message_type_for_reason($reason);
-        $values = mrdef_message_values($ip, $reason, $type);
+        $values = array_merge(mrdef_message_values($ip, $reason, $type), $extra_values);
         $values['{type}'] = $bypass === 'test' ? 'Teste de envio' : ($values['{type}'] ?? 'Bloqueio severo');
-        $values['{message}'] = mrdef_message_for_channel($type, 'telegram', $values, '');
+        $fallback = $type === 'abuseip' ? 'Pontuação AbuseIPDB: {abuseConfidenceScore}' : '';
+        $values['{message}'] = mrdef_message_for_channel($type, 'telegram', $values, $fallback);
         $template = (string) get_option('mrdef_telegram_message_template', "❌ {type}\n{message}\nIP: {ip}\nMotivo: {reason}\nURL: {url}\nData: {date}");
         // Preserve legacy custom templates while adding the selected event text.
         if (strpos($template, '{message}') === false) $template .= "\n{message}";

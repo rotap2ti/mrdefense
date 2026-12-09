@@ -29,19 +29,15 @@ function mrdef_render_dashboard() {
 
 ?>
 
-    <div class="header">
-        <div class="header-content text-center">
-            <nav class="navbar navbar-expand">
-                <div class="collapse navbar-collapse justify-content-between">
-                    <h2 class=""> Mr Defense - Registros ao Mês de <?php echo $meses[$mes]; ?></h2>
-                </div>
-            </nav>
-        </div>
-    </div>
-    <div class="wp-mrdef content-body pe-4">
+    <div class="wp-mrdef mrdef-dashboard content-body pe-4">
         <!-- row -->
         <div class="container-fluid">
             <!-- Cabeçalho -->
+            <header class="mrdef-dashboard-hero">
+                <span class="mrdef-dashboard-eyebrow">VISÃO GERAL DE SEGURANÇA</span>
+                <h1>Mr Defense</h1>
+                <p>Registros ao mês de <?php echo esc_html($meses[$mes]); ?></p>
+            </header>
             <div class="row">
                 <div class="col-lg-3 col-sm-6">
                     <div class="card">

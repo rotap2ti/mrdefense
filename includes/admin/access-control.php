@@ -41,9 +41,20 @@ function mrdef_render_access_control() {
         else $save = mrdef_db_add_ip($ip, $list, $isblock, '0') ? '0' : '1';
     }
     ?>
-    <div class="wp-mrdef container-fluid">
-        <h1>Controle de Acesso</h1>
-        <p>Prioridade: Whitelist (Permitir) -> Blacklist (Bloquear) -> Padrão (Bloquear)</p>
+    <div class="wp-mrdef container-fluid mrdef-access">
+        <header class="mrdef-page-hero">
+            <span class="mrdef-page-eyebrow">PROTEÇÃO E REGRAS DE ACESSO</span>
+            <h1>Controle de Acesso</h1>
+            <p>Gerencie endereços e links permitidos ou bloqueados.</p>
+        </header>
+        <div id="mrdefIpDeleteResult" class="mrdef-result-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mrdefIpDeleteTitle">
+            <div class="mrdef-result-modal__content">
+                <h2 class="mrdef-modal-title" id="mrdefIpDeleteTitle">Exclusão concluída</h2>
+                <p class="mrdef-modal-message"></p>
+                <button type="button" class="button button-primary mrdef-modal-close">Fechar</button>
+            </div>
+        </div>
+        <p class="mrdef-access-priority">Prioridade: Whitelist (Permitir) -> Blacklist (Bloquear) -> Padrão (Bloquear)</p>
 
         <?php if($save_link !== null) { ?>
             <div class="row">
@@ -176,7 +187,7 @@ function mrdef_render_access_control() {
                                         <td><?php echo (int)$row->id; ?></td>
                                         <td><?php echo esc_html($row->ip); ?></td>
                                         <td>
-                                            <button class="btn btn-danger btn-sm mrdefDeleteIp" data-id="<?php echo (int)$row->id ?>">Remover</button>
+                                            <button type="button" class="btn btn-danger btn-sm mrdefDeleteIp" data-id="<?php echo (int)$row->id ?>">Remover</button>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -197,7 +208,7 @@ function mrdef_render_access_control() {
                                         <td><?php echo (int)$row->id; ?></td>
                                         <td><?php echo esc_html($row->ip); ?></td>
                                         <td>
-                                            <button class="btn btn-danger btn-sm mrdefDeleteIp" data-id="<?php echo (int)$row->id ?>">Remover</button>
+                                            <button type="button" class="btn btn-danger btn-sm mrdefDeleteIp" data-id="<?php echo (int)$row->id ?>">Remover</button>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -389,52 +400,6 @@ function mrdef_render_access_control() {
     </script>
     <script type="text/javascript">
     jQuery(function ($) {
-        $('.table').on('click', '.mrdefDeleteIp', function (e) {
-            e.preventDefault();
-            const btn   = $(this);
-            const row   = btn.closest('tr');
-            const id    = btn.data('id');
-            const nonce = $('#mrdef_delete_ip_nonce').val();
-            if (!id) return;
-            btn.prop('disabled', true).text('Removendo...');
-            $.post(ajaxurl, {
-                action: 'mrdef_delete_ip_ajax',
-                id: id,
-                nonce: nonce
-            })
-            .done(function (response) {
-        
-                if (response.success) {
-        
-                    row.fadeOut(300, function () {
-                        $(this).remove();
-                    });
-        
-                } else {
-        
-                    alert('Erro ao remover IP: ' + response.data);
-                    btn.prop('disabled', false).text('Remover');
-                }
-        
-            })
-            .fail(function (jqXHR, textStatus, errorThrown) {
-                try {
-                    const parsed = JSON.parse(jqXHR.responseText);
-                    console.error('Parsed response:', parsed);
-                } catch (e) {
-                    console.error('Raw response:', jqXHR.responseText);
-                }
-                console.group('AJAX ERROR');
-                console.log('Status HTTP:', jqXHR.status);
-                console.log('Status Text:', jqXHR.statusText);
-                console.log('textStatus:', textStatus);
-                console.log('errorThrown:', errorThrown);
-                console.log('Response Text:', jqXHR.responseText);
-                console.log('Response Headers:', jqXHR.getAllResponseHeaders());
-                console.groupEnd();
-            });
-        });
-
         // NOVO: remoção de link (liberado ou proibido)
         $('.table').on('click', '.mrdefDeleteLink', function (e) {
             e.preventDefault();

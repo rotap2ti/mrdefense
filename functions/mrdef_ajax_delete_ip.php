@@ -23,8 +23,8 @@ function mrdef_ajax_delete_ip() {
     $deleted = mrdef_db_delete_ip($id);
 
     if ($deleted) {
-        wp_send_json_success();
+        wp_send_json_success(['message' => 'IP removido com sucesso.']);
     }
 
-    wp_send_json_error('Falha ao deletar no banco');
+    wp_send_json_error(['message' => 'Não foi possível remover o IP.']);
 }

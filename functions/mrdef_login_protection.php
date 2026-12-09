@@ -8,6 +8,7 @@ function mrdef_login_attempt_count(string $ip): int {
 }
 
 function mrdef_login_block_ip(string $ip): void {
+    if (!(int) get_option('mrdef_enabled', 0)) return;
     if (!filter_var($ip, FILTER_VALIDATE_IP) || mrdef_is_listed($ip, 'white', 'não')) return;
     global $wpdb;
     $table = $wpdb->prefix . MRDEF_TABLE_IPCONTROL;
@@ -19,13 +20,19 @@ function mrdef_login_block_ip(string $ip): void {
 
 function mrdef_login_failed(string $username = ''): void {
     $ip = mrdef_get_client_ip();
-    if (!$ip || mrdef_is_listed($ip, 'white', 'não')) return;
+    if (!$ip) return;
+
+    // O registro é observabilidade, não bloqueio: grava todas as falhas,
+    // inclusive quando a proteção geral está desligada ou o IP é whitelist.
+    if (mrdef_db_register_bforce($username) === false) {
+        global $wpdb;
+        error_log('[Mr Defense] Falha ao registrar autenticação malsucedida: ' . $wpdb->last_error);
+    }
+    if (!(int) get_option('mrdef_enabled', 0) || mrdef_is_listed($ip, 'white', 'não')) return;
+
     $key = mrdef_login_attempt_key($ip);
     $count = mrdef_login_attempt_count($ip) + 1;
     set_transient($key, $count, 15 * MINUTE_IN_SECONDS);
-    if ((int) get_option('mrdef_bruteforce_register', 1) === 1) {
-        mrdef_db_register_bforce($username);
-    }
     if ($count >= 3) {
         mrdef_login_block_ip($ip);
         mrdef_notify_if_severe($ip, 'IP bloqueado após três tentativas de login malsucedidas.');
@@ -38,6 +45,7 @@ function mrdef_login_succeeded(string $username, WP_User $user): void {
 }
 
 function mrdef_login_geo_gate(): void {
+    if (!(int) get_option('mrdef_enabled', 0)) return;
     if (isset($_GET['mrdef_captcha_image'])) {
         $id = sanitize_key(wp_unslash($_GET['mrdef_captcha_image']));
         $phrase = get_transient('mrdef_captcha_' . $id);
@@ -60,6 +68,7 @@ function mrdef_login_geo_gate(): void {
 }
 
 function mrdef_login_captcha_render(): void {
+    if (!(int) get_option('mrdef_enabled', 0)) return;
     $ip = mrdef_get_client_ip();
     if (!$ip || mrdef_login_attempt_count($ip) < 1) return;
     if (!class_exists('Gregwar\\Captcha\\CaptchaBuilder')) {
@@ -73,9 +82,11 @@ function mrdef_login_captcha_render(): void {
 }
 
 function mrdef_login_captcha_validate($user, $username, $password) {
-    if (empty($GLOBALS['pagenow']) || $GLOBALS['pagenow'] !== 'wp-login.php') return $user;
+    if (!(int) get_option('mrdef_enabled', 0)) return $user;
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return $user;
+    if (isset($_POST['action']) && sanitize_key(wp_unslash($_POST['action'])) !== 'login') return $user;
     $ip = mrdef_get_client_ip();
-    if (!$ip || mrdef_login_attempt_count($ip) < 1 || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return $user;
+    if (!$ip || mrdef_login_attempt_count($ip) < 1) return $user;
     $id = isset($_POST['mrdef_captcha_id']) ? sanitize_key(wp_unslash($_POST['mrdef_captcha_id'])) : '';
     $expected = $id ? get_transient('mrdef_captcha_' . $id) : false;
     $answer = isset($_POST['mrdef_captcha_answer']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['mrdef_captcha_answer'])))) : '';
@@ -89,6 +100,8 @@ function mrdef_login_captcha_validate($user, $username, $password) {
 
 add_action('login_init', 'mrdef_login_geo_gate', 0);
 add_action('login_form', 'mrdef_login_captcha_render');
-add_filter('authenticate', 'mrdef_login_captcha_validate', 19, 3);
+// Execute after other authentication callbacks so a later filter cannot
+// replace the CAPTCHA error with an authenticated user.
+add_filter('authenticate', 'mrdef_login_captcha_validate', PHP_INT_MAX, 3);
 add_action('wp_login_failed', 'mrdef_login_failed', 10, 1);
 add_action('wp_login', 'mrdef_login_succeeded', 10, 2);

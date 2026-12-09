@@ -4,6 +4,8 @@ if (!defined('ABSPATH')) { exit; }
 
 function mrdef_check_request_and_block_if_needed($ip) {
 
+    if (!(int) get_option('mrdef_enabled', 0)) { return; }
+
     // Prioridade: Whitelist -> Blacklist -> Default
     if (mrdef_is_listed($ip, "white", "não")) { return; }
     if (mrdef_is_listed($ip, "black", "sim")) {

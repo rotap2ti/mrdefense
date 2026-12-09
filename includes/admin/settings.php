@@ -18,13 +18,11 @@ function mrdef_render_settings() {
         check_admin_referer('mrdef_settings_nonce');
         $mrdef_bin = [
             'mrdef_enabled',
-            'mrdef_2fa_enabled',
             'mrdef_enable_httponly',
             'mrdef_abuseipdb_register_reputation',
             'mrdef_allow_residential_only',
             'mrdef_block_admin_ajax',
             'mrdef_block_wp_admin',
-            'mrdef_bruteforce_register',
             'mrdef_enable_heuristics',
             'mrdef_enable_useragent_filter',
             'mrdef_reputation_enabled',
@@ -53,14 +51,23 @@ $mrdef_val = [
 
 
         foreach ($mrdef_val as $opt) {
-            if((!empty($_POST[$opt]) && $_POST[$opt] !== null)) {
-                update_option( $opt, $_POST[$opt], false );
+            if (isset($_POST[$opt])) {
+                update_option($opt, sanitize_text_field(wp_unslash($_POST[$opt])), false);
             }
         }
         $trusted_proxy_raw = sanitize_textarea_field(wp_unslash($_POST['mrdef_trusted_proxy_ips'] ?? ''));
         $trusted_proxy_ips = preg_split('/[\r\n,]+/', $trusted_proxy_raw);
         $trusted_proxy_ips = array_values(array_unique(array_filter(array_map('trim', $trusted_proxy_ips), static fn($proxy_ip) => filter_var($proxy_ip, FILTER_VALIDATE_IP))));
         update_option('mrdef_trusted_proxy_ips', $trusted_proxy_ips, false);
+        $telegram_chat_id = trim((string) get_option('mrdef_telegram_chat_id', ''));
+        $telegram_token = trim((string) get_option('mrdef_telegram_token', ''));
+        $verified_fingerprint = (string) get_option('mrdef_telegram_verified_fingerprint', '');
+        $telegram_verified = $telegram_chat_id !== '' && $telegram_token !== '' && $verified_fingerprint !== ''
+            && hash_equals($verified_fingerprint, mrdef_telegram_credentials_fingerprint($telegram_chat_id, $telegram_token));
+        $twofactor_ready = trim((string) get_option('mrdef_2fa_telegram_chat_id', '')) !== ''
+            && trim((string) get_option('mrdef_2fa_telegram_token', '')) !== '';
+        $auth_requested = !empty($_POST['mrdef_2fa_enabled']) && $_POST['mrdef_2fa_enabled'] === 'on';
+        update_option('mrdef_2fa_enabled', ($auth_requested && $telegram_verified && $twofactor_ready) ? 1 : 0, false);
         $save = true;
     }
     if (isset($_POST['mrdef_add_my_ip'])) {
@@ -76,8 +83,12 @@ $mrdef_val = [
         $message = "Adicionar à Whitelist"; 
     }
 ?>
-<div class="wp-mrdef container-fluid pe-4">
-    <h1 class="mb-4">Mr Defense – Configurações Avançadas</h1>
+<div class="wp-mrdef container-fluid pe-4 mrdef-settings">
+    <header class="mrdef-page-hero">
+        <span class="mrdef-page-eyebrow">AJUSTES DE SEGURANÇA</span>
+        <h1>Mr Defense</h1>
+        <p>Configurações avançadas, proteções e integrações.</p>
+    </header>
     <form method="post">
         <input type="hidden" name="action" value="mrdef_save_settings">
         <?php wp_nonce_field('mrdef_settings_nonce'); ?>
@@ -102,10 +113,17 @@ $mrdef_val = [
                             }
                             
                             $i = 0;
+                            $telegram_chat_id = trim((string) get_option('mrdef_telegram_chat_id', ''));
+                            $telegram_token = trim((string) get_option('mrdef_telegram_token', ''));
+                            $verified_fingerprint = (string) get_option('mrdef_telegram_verified_fingerprint', '');
+                            $telegram_verified = $telegram_chat_id !== '' && $telegram_token !== '' && $verified_fingerprint !== ''
+                                && hash_equals($verified_fingerprint, mrdef_telegram_credentials_fingerprint($telegram_chat_id, $telegram_token));
+                            $twofactor_ready = trim((string) get_option('mrdef_2fa_telegram_chat_id', '')) !== ''
+                                && trim((string) get_option('mrdef_2fa_telegram_token', '')) !== '';
                             foreach ($labels as $k => $v): ?> 
                                 <div class="form-check col-lg-3 col-md-4 col-sm-6">
-                                    <input class="form-check-input" type="checkbox" style="float: none;" name="<?php echo $k; ?>" <?php checked(get_option($k, 1)); ?> id="flexCheck<?php echo $i; ?>" <?php disabled_blk_adm ($k); ?>> 
-                                    <label class="form-check-label" for="flexCheck<?php echo $i; ?>"><?php echo esc_html($v); ?></label>
+                                    <input class="form-check-input" type="checkbox" style="float: none;" name="<?php echo esc_attr($k); ?>" <?php checked(get_option($k, $k === 'mrdef_enabled' ? 0 : 1)); ?> id="<?php echo esc_attr('mrdef-toggle-' . $k); ?>" <?php disabled_blk_adm ($k); ?><?php if ($k === 'mrdef_2fa_enabled' && (!$telegram_verified || !$twofactor_ready)) echo ' disabled'; ?>>
+                                    <label class="form-check-label" for="<?php echo esc_attr('mrdef-toggle-' . $k); ?>"><?php echo esc_html($v); ?></label>
                                 </div>
                             <?php $i++; endforeach; ?> 
                         </div>
@@ -175,7 +193,7 @@ $mrdef_val = [
                                 </select>
                             </div>
                         </div>
-                        <div class="mt-3"><label for="mrdef_trusted_proxy_ips">IPs de proxies confiáveis</label><textarea class="form-control" rows="3" id="mrdef_trusted_proxy_ips" name="mrdef_trusted_proxy_ips" placeholder="Um IP por linha"><?php echo esc_textarea(implode("\n", (array) get_option('mrdef_trusted_proxy_ips', []))); ?></textarea><small>Deixe vazio se o servidor não estiver atrás de um proxy reverso. Os cabeçalhos encaminhados só serão aceitos desses IPs.</small></div>
+                        <div class="mt-3"><label for="mrdef_trusted_proxy_ips">IPs de proxies confiáveis</label><textarea class="form-control" rows="3" id="mrdef_trusted_proxy_ips" name="mrdef_trusted_proxy_ips" placeholder="Um IP por linha"><?php echo esc_textarea(implode("\n", (array) get_option('mrdef_trusted_proxy_ips', []))); ?></textarea><small>Informe aqui os IPs dos proxies à frente do WordPress para aceitar os cabeçalhos que carregam o IP real do visitante. Deixe vazio se o servidor recebe conexões diretamente.</small></div>
                     </div>
                 </div>
                 <!-- Avançado -->
@@ -212,15 +230,16 @@ $mrdef_val = [
                                     <div class="card-body">
                                         <div class="mb-3">
                                             <label>ID Telegram</label>
-                                            <input type="text" class="form-control tchat_id_value" name="mrdef_telegram_chat_id" value="<?php echo get_option('mrdef_telegram_chat_id', ''); ?>">
+                                            <input type="text" class="form-control tchat_id_value" name="mrdef_telegram_chat_id" value="<?php echo esc_attr(get_option('mrdef_telegram_chat_id', '')); ?>">
                                         </div>
                                         <div class="mb-3">
                                             <label>Token</label>
-                                            <input type="text" class="form-control ttoken_value" name="mrdef_telegram_token" value="<?php echo get_option('mrdef_telegram_token', ''); ?>">
+                                            <input type="text" class="form-control ttoken_value" name="mrdef_telegram_token" value="<?php echo esc_attr(get_option('mrdef_telegram_token', '')); ?>">
                                         </div>
                                         <div class="mb-3">
                                             <label>&nbsp;</label>
-                                            <button type="button" class="form-control btn btn-outline-primary send-telegram"<?php if(!(int)get_option('mrdef_webhook_enabled', 1)) echo " disabled"?>>TESTE DE ENVIO DE MENSAGEM</button>
+                                            <button type="button" class="form-control btn btn-outline-primary send-telegram" data-verified="<?php echo $telegram_verified ? '1' : '0'; ?>">TESTE DE ENVIO DE MENSAGEM</button>
+                                            <?php wp_nonce_field('mrdef_test_telegram', 'mrdef_test_telegram_nonce'); ?>
                                         </div>
                                         <div class="mb-3">
                                             <label>&nbsp;</label>
@@ -242,10 +261,7 @@ $mrdef_val = [
     <!-- 2FA -->
     <div class="card">
         <div class="card-body">
-            <div class="form-check mb-3">
-                <input class="form-check-input" type="checkbox" name="mrdef_2fa_enabled" id="mrdef_2fa_enabled" <?php checked(get_option('mrdef_2fa_enabled', 0)); ?>>
-                <label class="form-check-label" for="mrdef_2fa_enabled">Exigir código do Telegram após usuário/senha corretos</label>
-            </div>
+            <p class="text-muted">A autenticação em duas etapas é controlada pelo item “Ativar Autenticação” em Proteções. Ela só pode ser ativada após validar o bot da aba Telegram e preencher os dois campos desta aba.</p>
             <div class="mb-3">
                 <label>ID Telegram</label>
                 <input type="text" class="form-control tfa_chat_id_value" name="mrdef_2fa_telegram_chat_id" value="<?php echo esc_attr(get_option('mrdef_2fa_telegram_chat_id', '')); ?>">
@@ -379,14 +395,18 @@ jQuery(document).ready(function ($) {
         $.post(ajaxurl, {
             action: 'mrdef_test_telegram',
             chd: tch,
-            api: tto
+            api: tto,
+            nonce: $('#mrdef_test_telegram_nonce').val()
         }) 
         .done(function (response) {
             if (response.success) {
+                btn.data('verified', '1');
                 alert('✅ Telegram respondeu com sucesso.\nMensagem entregue.');
             } else {
+                btn.data('verified', '0');
                 alert('❌ Telegram recusou o envio.\nMotivo: ' + response.data.message);
             }
+            updateAuthenticationAvailability();
 
         })
         .fail(function () {
@@ -396,6 +416,20 @@ jQuery(document).ready(function ($) {
             btn.prop('disabled', false).text('TESTE DE ENVIO DE MENSAGEM');
         });
     });
+    function updateAuthenticationAvailability() {
+        const authToggle = $('#mrdef-toggle-mrdef_2fa_enabled');
+        const verified = $('.send-telegram').data('verified') === '1' || $('.send-telegram').data('verified') === 1;
+        const twoFactorFieldsFilled = $('.tfa_chat_id_value').val().trim() !== '' && $('.tfa_token_value').val().trim() !== '';
+        const canEnable = verified && twoFactorFieldsFilled;
+        authToggle.prop('disabled', !canEnable);
+        if (!canEnable) authToggle.prop('checked', false);
+    }
+    $('.tchat_id_value, .ttoken_value').on('input', function () {
+        $('.send-telegram').data('verified', '0');
+        updateAuthenticationAvailability();
+    });
+    $('.tfa_chat_id_value, .tfa_token_value').on('input', updateAuthenticationAvailability);
+    updateAuthenticationAvailability();
     $('.register-webhook').on('click', function (e) {
         e.preventDefault();
         const btn = $(this);

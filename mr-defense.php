@@ -8,8 +8,8 @@
  * Author URI:        https://rotaparalela.com.br/
  * Tags:              Security, Firewall, Activity log
  * Description:       Firewall L7 para controle de acesso ao wp-admin, admin-ajax e endpoints críticos via IP, reputação e heurística.
- * Version:           1.0.1
- * Stable tag:        1.0.1
+ * Version:           1.0.2
+ * Stable tag:        1.0.2
  * Tested up to:      6.9
  * Author:            Rota Paralela
  * License:           GPLv2 or later
@@ -35,8 +35,8 @@ $host = $_SERVER['HTTP_HOST']
     ?? $_SERVER['HOSTNAME']
     ?? 'localhost';
 
-define('MRDEF_VERSION',         '1.a.5');
-define('MRDEF_DB_VERSION',      '4');
+define('MRDEF_VERSION',         '1.a.6');
+define('MRDEF_DB_VERSION',      '5');
 define('MRDEF_PLUGIN_FILE',     __FILE__);
 define('MRDEF_PLUGIN_DIR',      plugin_dir_path(__FILE__));
 define('MRDEF_PLUGIN_URL',      plugin_dir_url(__FILE__));
@@ -241,7 +241,7 @@ add_action('init', 'mrdef_cap_rqs_batch', 0);
 
 add_action('init', function () {
 
-    if (!(int) get_option('mrdef_enabled', 1)) {
+    if (!(int) get_option('mrdef_enabled', 0)) {
         return;
     }
 
@@ -402,11 +402,21 @@ add_action('init', function () {
                 '%s',
             ];
 
-            $wpdb->insert(
+            $reputation_inserted = $wpdb->insert(
                 $table,
                 $ipcon,
                 $strng
             );
+
+            if ($reputation_inserted) {
+                mrdef_notify_if_severe(
+                    $ip,
+                    'IP identificado pelo AbuseIPDB.',
+                    null,
+                    [],
+                    ['{abuseConfidenceScore}' => (string) $reputation]
+                );
+            }
         }
     }
 
@@ -474,6 +484,10 @@ add_action('init', function () {
  */ 
 
 add_action('admin_init', function () {
+
+    if (!(int) get_option('mrdef_enabled', 0)) {
+        return;
+    }
 
     $ip = mrdef_get_client_ip();
 

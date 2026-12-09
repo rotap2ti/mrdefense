@@ -39,8 +39,8 @@ function mrdef_render_bforce() {
 
     ?>  
 
-    <div class="wp-mrdef container-fluid">
-        <h1>(Logs) Força Bruta</h1>
+    <div class="wp-mrdef container-fluid mrdef-report-page">
+        <header class="mrdef-report-heading"><h1>(Logs) Força Bruta</h1></header>
 
         <div class="row" style="height: 300px; width: 100%;">
             <div class="col-lg-12 col-md-12">

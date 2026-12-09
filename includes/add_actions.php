@@ -9,15 +9,26 @@ add_action('admin_menu', function () {
     add_menu_page( 'Mr Defense', 'Mr Defense',                                                      $cap, $slug,    'mrdef_render_dashboard', 'dashicons-shield', 65 );
     add_submenu_page($slug, 'Dashboard',                        'Dashboard',                        $cap, $slug,                    'mrdef_render_dashboard');
     add_submenu_page($slug, 'Controle de Acesso',               'Controle de Acesso',               $cap, 'mrdef-access-control',   'mrdef_render_access_control');
-    add_submenu_page($slug, 'Logs',                              'Logs',                             $cap, 'mrdef-log-group',        'mrdef_render_logs');
-    add_submenu_page('mrdef-log-group', 'Detalhes e Monitoramento', 'Detalhes e Monitoramento',       $cap, 'mrdef-logs',             'mrdef_render_logs');
-    add_submenu_page('mrdef-log-group', 'Ataques Batch REST',    'Ataques Batch REST',               $cap, 'mr-defense-batch',       'mrdef_render_batch_logs');
-    add_submenu_page('mrdef-log-group', 'Ataques de Força Bruta','Ataques de Força Bruta',           $cap, 'mrdef-bforce',           'mrdef_render_bforce');
-    add_submenu_page('mrdef-log-group', 'Ataques XML RPC',       'Ataques XML RPC',                  $cap, 'mrdef-xmlrpc',            'mrdef_render_lxml');
-    add_submenu_page($slug, 'Considerações',                    'Agradecimentos',                   $cap, 'mrdef-thakyou',          'mrdef_render_thakyou');
-    add_submenu_page($slug, 'Configurações',                    'Configurações',                    $cap, 'mrdef-settings',         'mrdef_render_settings');
+    add_submenu_page($slug, 'Logs',                              'Logs',                             $cap, 'mrdef-log-group',        'mrdef_render_logs_hub');
+    // Configurações é adicionada ao final do menu abaixo.
     add_submenu_page($slug, 'Mensagens',                         'Mensagens',                         $cap, 'mrdef-messages',         'mrdef_render_messages');
     add_submenu_page($slug, 'Páginas de bloqueio',               'Páginas de bloqueio',               $cap, 'mrdef-block-pages',      'mrdef_render_block_pages_admin');
+    add_submenu_page($slug, 'Configurações',                    'Configurações',                    $cap, 'mrdef-settings',         'mrdef_render_settings');
+
+    // Registra os relatórios como páginas administrativas sem exibi-los no menu.
+    add_submenu_page($slug, 'Detalhes e Monitoramento', 'Detalhes e Monitoramento', $cap, 'mrdef-logs', 'mrdef_render_logs');
+    add_submenu_page($slug, 'Ataques Batch REST', 'Ataques Batch REST', $cap, 'mr-defense-batch', 'mrdef_render_batch_logs');
+    add_submenu_page($slug, 'Ataques de Força Bruta', 'Ataques de Força Bruta', $cap, 'mrdef-bforce', 'mrdef_render_bforce');
+    add_submenu_page($slug, 'Ataques XML RPC', 'Ataques XML RPC', $cap, 'mrdef-xmlrpc', 'mrdef_render_lxml');
+
+    global $submenu;
+    $hidden_report_pages = ['mrdef-logs', 'mr-defense-batch', 'mrdef-bforce', 'mrdef-xmlrpc'];
+    foreach ($submenu[$slug] as &$submenu_item) {
+        if (in_array($submenu_item[2], $hidden_report_pages, true)) {
+            $submenu_item[4] = 'mrdef-log-report-hidden';
+        }
+    }
+    unset($submenu_item);
     
 });
 
@@ -35,6 +46,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
 
     if (
         strpos($hook, 'mr-defense') === false
+        && strpos($hook, 'mrdef-log-group') === false
         && $hook !== 'toplevel_page_mr-defense'
     ) {
         return;
@@ -99,7 +111,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
         'mrdefVars',
         [
             'ajaxUrl' => admin_url('admin-ajax.php'),
-            'nonce'   => wp_create_nonce('mrdef_nonce'),
+            'nonce'   => wp_create_nonce('mrdef_delete_ip'),
         ]
     );
 });

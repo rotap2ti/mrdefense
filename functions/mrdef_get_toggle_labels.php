@@ -19,7 +19,6 @@ function mrdef_get_toggle_labels(): array {
         'mrdef_enable_httponly'         => 'Proteger XSS',
         'mrdef_block_wp_admin'          => 'Proteger wp-admin',
         'mrdef_block_admin_ajax'        => 'Proteger admin-ajax',
-        'mrdef_bruteforce_register'     => 'Registrar Brute-Force',
         'mrdef_allow_residential_only'  => 'Somente Residencia',
     ];
 }

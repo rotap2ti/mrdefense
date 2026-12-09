@@ -2,6 +2,37 @@
 // pages/page_logs.php 
 if (!defined('ABSPATH')) { exit; }
 
+function mrdef_render_logs_hub(): void {
+    if (!current_user_can('manage_options')) { return; }
+    $reports = [
+        ['mrdef-logs', 'Detalhes e Monitoramento', 'Consulte eventos de acesso, IPs, URLs e User-Agents, com tabela e gráfico mensal.', 'dashicons-chart-line'],
+        ['mr-defense-batch', 'Ataques Batch REST e wp-admin', 'Revise requisições capturadas e abra os detalhes registrados de cada chamada.', 'dashicons-shield'],
+        ['mrdef-bforce', 'Ataques de Força Bruta', 'Consulte tentativas de login, abra detalhes e gerencie os registros.', 'dashicons-lock'],
+        ['mrdef-xmlrpc', 'Ataques XML-RPC', 'Consulte chamadas XML-RPC registradas e visualize o conteúdo capturado.', 'dashicons-code-standards'],
+    ];
+    ?>
+    <div class="wrap mrdef-logs-hub">
+        <header class="mrdef-page-hero">
+            <span class="mrdef-page-eyebrow">REGISTROS E MONITORAMENTO</span>
+            <h1>Logs</h1>
+            <p>Escolha um relatório para consultar os eventos registrados pelo Mr Defense.</p>
+        </header>
+        <div class="mrdef-log-report-grid">
+            <?php foreach ($reports as [$page, $title, $description, $icon]): ?>
+                <section class="card">
+                    <div class="card-body">
+                        <span class="dashicons <?php echo esc_attr($icon); ?>" aria-hidden="true"></span>
+                        <h2><?php echo esc_html($title); ?></h2>
+                        <p><?php echo esc_html($description); ?></p>
+                        <a class="button button-primary" href="<?php echo esc_url(admin_url('admin.php?page=' . $page)); ?>">Abrir relatório</a>
+                    </div>
+                </section>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php
+}
+
 function mrdef_render_logs() {
     if (!current_user_can('manage_options')) { return; }
     
@@ -27,8 +58,8 @@ function mrdef_render_logs() {
     wp_enqueue_script('apexcharts-js', MRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js', [], null, true);
 
     ?>
-    <div class="wp-mrdef container-fluid mt-3">
-        <h1>(Logs) Detalhes e Monitoramento</h1>
+    <div class="wp-mrdef container-fluid mrdef-report-page">
+        <header class="mrdef-report-heading"><h1>(Logs) Detalhes e Monitoramento</h1></header>
         <div id="mrdefLogRegChart" style="height: 300px; width: 100%;"></div>
 
         <div class="row">

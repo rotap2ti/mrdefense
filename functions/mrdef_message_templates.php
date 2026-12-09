@@ -6,6 +6,7 @@ function mrdef_message_types(): array {
         'ip_blacklist' => 'IP na blacklist',
         'blocked_page' => 'Página bloqueada',
         'reputation' => 'Reputação de IP',
+        'abuseip' => 'AbuseIP',
         'vpn_proxy' => 'VPN ou proxy',
         'non_residential' => 'IP não residencial',
         'heuristic' => 'Heurística',
@@ -22,6 +23,7 @@ function mrdef_message_type_for_reason(string $reason): string {
     if (strpos($reason, 'blacklist') !== false) return 'ip_blacklist';
     if (strpos($reason, 'brasil') !== false || strpos($reason, 'whitelist') !== false) return 'login_country';
     if (strpos($reason, 'página') !== false || strpos($reason, 'pagina') !== false) return 'blocked_page';
+    if (strpos($reason, 'abuseip') !== false || strpos($reason, 'abuse ip') !== false) return 'abuseip';
     if (strpos($reason, 'reputação') !== false || strpos($reason, 'reputacao') !== false) return 'reputation';
     if (strpos($reason, 'vpn') !== false || strpos($reason, 'proxy') !== false) return 'vpn_proxy';
     if (strpos($reason, 'residencial') !== false) return 'non_residential';
@@ -40,6 +42,7 @@ function mrdef_message_values(string $ip, string $reason, string $type): array {
         '{url}' => function_exists('mrdef_server_and_script') ? mrdef_server_and_script() : home_url((string) ($_SERVER['REQUEST_URI'] ?? '/')),
         '{date}' => current_time('mysql'),
         '{type}' => $labels[$type] ?? $labels['firewall'],
+        '{abuseConfidenceScore}' => '',
     ];
 }
 
