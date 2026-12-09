@@ -89,6 +89,40 @@ $mrdef_val = [
         <h1>Mr Defense</h1>
         <p>Configurações avançadas, proteções e integrações.</p>
     </header>
+    <?php
+    $csv_result = isset($_GET['mrdef_csv_result']) && is_scalar($_GET['mrdef_csv_result']) ? sanitize_key(wp_unslash($_GET['mrdef_csv_result'])) : '';
+    if ($csv_result !== ''):
+        $csv_added = isset($_GET['mrdef_csv_added']) && is_scalar($_GET['mrdef_csv_added']) ? absint($_GET['mrdef_csv_added']) : 0;
+        $csv_updated = isset($_GET['mrdef_csv_updated']) && is_scalar($_GET['mrdef_csv_updated']) ? absint($_GET['mrdef_csv_updated']) : 0;
+        $csv_skipped = isset($_GET['mrdef_csv_skipped']) && is_scalar($_GET['mrdef_csv_skipped']) ? absint($_GET['mrdef_csv_skipped']) : 0;
+        $csv_line = isset($_GET['mrdef_csv_line']) && is_scalar($_GET['mrdef_csv_line']) ? absint($_GET['mrdef_csv_line']) : 0;
+        $csv_messages = [
+            'invalid_format' => 'Arquivo recusado. Envie um CSV codificado em UTF-16 LE com BOM.',
+            'invalid_csv' => 'CSV inválido. O cabeçalho deve ser lista,valor e o delimitador deve ser vírgula.',
+            'invalid_row' => 'Há um registro inválido ou conflitante' . ($csv_line ? ' na linha ' . $csv_line : '') . '. Nenhuma alteração foi importada.',
+            'upload_failed' => 'Não foi possível receber o arquivo enviado.',
+            'database_error' => 'Ocorreu um erro ao gravar as listas. A importação foi interrompida.',
+        ];
+        if ($csv_result === 'success') {
+            $csv_notice_class = 'notice-success';
+            $csv_notice_text = sprintf('Importação concluída: %1$d adicionados, %2$d atualizados e %3$d duplicados ignorados.', $csv_added, $csv_updated, $csv_skipped);
+        } else {
+            $csv_notice_class = 'notice-error';
+            $csv_notice_text = $csv_messages[$csv_result] ?? 'Não foi possível importar o arquivo CSV.';
+        }
+        ?>
+        <div class="notice <?php echo esc_attr($csv_notice_class); ?> inline"><p><?php echo esc_html($csv_notice_text); ?></p></div>
+    <?php endif; ?>
+
+    <form id="mrdefIpListsCsvExportForm" class="mrdef-csv-action-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+        <input type="hidden" name="action" value="mrdef_ip_lists_csv_export">
+        <?php wp_nonce_field('mrdef_ip_lists_csv_export'); ?>
+    </form>
+    <form id="mrdefIpListsCsvImportForm" class="mrdef-csv-action-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+        <input type="hidden" name="action" value="mrdef_ip_lists_csv_import">
+        <?php wp_nonce_field('mrdef_ip_lists_csv_import'); ?>
+    </form>
+
     <form method="post">
         <input type="hidden" name="action" value="mrdef_save_settings">
         <?php wp_nonce_field('mrdef_settings_nonce'); ?>
@@ -197,6 +231,19 @@ $mrdef_val = [
                     </div>
                 </div>
                 <!-- Avançado -->
+                <section class="card mrdef-ip-lists-csv-card">
+                    <div class="card-header">Importar e exportar listas CSV</div>
+                    <div class="card-body">
+                        <p>Exporte ou importe IPs da blacklist e whitelist, além de links liberados e proibidos.</p>
+                        <p class="description">O arquivo deve ser CSV UTF-16 LE com BOM, delimitado por vírgulas e com cabeçalho <code>lista,valor</code>. Use <code>blacklist</code>, <code>whitelist</code>, <code>links_liberados</code> ou <code>links_proibidos</code> na coluna lista. A importação valida o arquivo antes de gravar, atualiza IPs existentes e ignora duplicados; não remove entradas ausentes do CSV. Limite: 8 MB.</p>
+                        <div class="mrdef-ip-lists-csv-actions">
+                            <button type="submit" form="mrdefIpListsCsvExportForm" class="btn btn-outline-primary">Exportar CSV UTF-16 LE</button>
+                            <label for="mrdefIpListsCsvFile">Arquivo CSV</label>
+                            <input id="mrdefIpListsCsvFile" type="file" form="mrdefIpListsCsvImportForm" name="mrdef_ip_lists_csv_file" accept=".csv,text/csv" required>
+                            <button type="submit" form="mrdefIpListsCsvImportForm" class="btn btn-primary">Importar CSV</button>
+                        </div>
+                    </div>
+                </section>
             </div>
             <div class="col-lg-6 d-flex flex-column gap-3 h-100">
                 

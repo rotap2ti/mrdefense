@@ -218,6 +218,15 @@
 .mrdef-settings .nav-tabs .nav-link.active { border-color: #e1e8ef #e1e8ef #fff; color: #176f70; font-weight: 600; }
 .mrdef-settings .tab-content > .tab-pane > .card { margin-top: 12px; border-color: #e7edf2; box-shadow: none; }
 .mrdef-settings .text-muted, .mrdef-settings small { color: #667085 !important; }
+.mrdef-settings .mrdef-ip-lists-csv-card { height: auto !important; }
+.mrdef-settings .mrdef-ip-lists-csv-card p { margin: 0 0 12px; line-height: 1.6; }
+.mrdef-settings .mrdef-ip-lists-csv-card p:last-of-type { margin-bottom: 16px; }
+.mrdef-settings .mrdef-ip-lists-csv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mrdef-settings .mrdef-ip-lists-csv-actions input[type="file"] { max-width: 100%; padding: 7px; border: 1px solid #d0d9e2; border-radius: 7px; background: #fff; }
+.mrdef-settings .mrdef-ip-lists-csv-actions .btn-outline-primary { border-color: #176f70; color: #176f70; }
+.mrdef-settings .mrdef-ip-lists-csv-actions .btn-outline-primary:hover { color: #fff; background: #176f70; }
+.mrdef-settings .mrdef-ip-lists-csv-card code { padding: 2px 5px; border-radius: 4px; color: #145a58; background: #eaf6f4; }
+.mrdef-csv-action-form { display: none !important; }
 .mrdef-messages > p { max-width: 1000px; color: #475467; line-height: 1.65; }
 .mrdef-messages form { padding: 22px; border: 1px solid #e1e8ef; border-radius: 11px; background: #fff; box-shadow: 0 3px 10px rgba(16,42,67,.045); }
 .mrdef-messages form h2 { margin: 8px 0 14px; color: #172b4d; font-size: 18px; }
