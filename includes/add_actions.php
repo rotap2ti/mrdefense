@@ -46,6 +46,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
 
     if (
         strpos($hook, 'mr-defense') === false
+        && strpos($hook, 'mrdef-block-pages') === false
         && strpos($hook, 'mrdef-log-group') === false
         && $hook !== 'toplevel_page_mr-defense'
     ) {
@@ -56,7 +57,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
         'mrdef-admincss',
         MRDEF_PLUGIN_URL . 'assets/css/admin.css',
         [],
-        MRDEF_VERSION
+        (is_file(MRDEF_PLUGIN_DIR . 'assets/css/admin.css') ? (string) filemtime(MRDEF_PLUGIN_DIR . 'assets/css/admin.css') : MRDEF_VERSION)
     );
 
     wp_enqueue_style(

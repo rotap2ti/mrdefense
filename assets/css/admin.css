@@ -256,6 +256,16 @@
 .mrdef-block-pages .widefat tbody th, .mrdef-block-pages .widefat tbody td { padding: 11px 12px; border-bottom: 1px solid #edf1f4; vertical-align: middle; }
 .mrdef-block-pages textarea.large-text { width: 100%; border: 1px solid #d0d9e2; border-radius: 7px; padding: 12px; }
 .mrdef-block-pages textarea:focus { border-color: #62aaa4; outline: 0; box-shadow: 0 0 0 3px rgba(22,124,120,.12); }
+.mrdef-template-modal[hidden] { display: none; }
+.mrdef-template-modal { position: fixed; z-index: 100000; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(15, 23, 42, .68); }
+.mrdef-template-modal__panel { display: flex; flex-direction: column; width: min(1100px, 100%); max-height: min(92vh, 1100px); overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 20px 70px rgba(0,0,0,.3); }
+.mrdef-template-modal__header, .mrdef-template-modal__footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #e1e8ef; }
+.mrdef-template-modal__header h2 { margin: 0; }
+.mrdef-template-modal__header .mrdef-template-close { font-size: 26px; line-height: 1; text-decoration: none; }
+.mrdef-template-modal__body { overflow: auto; padding: 18px; }
+.mrdef-template-modal__body textarea { min-height: 260px; }
+.mrdef-template-modal__footer { justify-content: flex-end; border-top: 1px solid #e1e8ef; border-bottom: 0; }
+body.mrdef-template-modal-open { overflow: hidden; }
 .mrdef-report-heading {
     display: flex; min-height: 58px; align-items: center; padding: 12px 18px; margin: 12px 0 18px;
     border: 1px solid #e1e8ef; border-radius: 10px; background: #fff;
