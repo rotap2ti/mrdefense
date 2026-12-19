@@ -31,12 +31,12 @@ class HelpCommand extends UserCommand
         }
 
         $chat_id = $in_channel
-            ? (int) trim((string) \get_option('mrdef_telegram_chat_id', ''))
+            ? (int) trim((string) \get_option('rpmrdef_telegram_chat_id', ''))
             : $message->getChat()->getId();
 
         return Request::sendMessage([
             'chat_id'    => $chat_id,
-            'text'       => \mrdef_telegram_help_text(),
+            'text'       => \rpmrdef_telegram_help_text(),
             'parse_mode' => 'HTML',
         ]);
     }

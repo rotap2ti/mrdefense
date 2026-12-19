@@ -2,43 +2,43 @@
 // includes/admin/access-control.php
 if (!defined('ABSPATH')) { exit; }
 
-function mrdef_render_access_control() {
+function rpmrdef_render_access_control() {
     if (!current_user_can('manage_options')) { return; }
 
-    wp_enqueue_style('mrdef-admincss',      MRDEF_PLUGIN_URL . 'assets/css/admin.css',              [], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-card',          MRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',         ['mrdef-admincss'], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-bootstrap.min', MRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css', [], '5.3.8', 'all');
+    wp_enqueue_style('mrdef-admincss',      RPMRDEF_PLUGIN_URL . 'assets/css/admin.css',              [], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-card',          RPMRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',         ['mrdef-admincss'], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-bootstrap.min', RPMRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css', [], '5.3.8', 'all');
 
     $save = null;
-    $white = mrdef_db_get_list('white');
-    $black = mrdef_db_get_list('black');
+    $white = rpmrdef_db_get_list('white');
+    $black = rpmrdef_db_get_list('black');
 
     // --- NOVO: links (Referer) liberados/proibidos ---
     $save_link  = null;
-    $link_white = mrdef_db_get_link_list('white');
-    $link_black = mrdef_db_get_link_list('black');
+    $link_white = rpmrdef_db_get_link_list('white');
+    $link_black = rpmrdef_db_get_link_list('black');
 
-    if (isset($_POST['mrdef_add_link_control'])) {
-        check_admin_referer('mrdef_linkcontrol_add_nonce');
+    if (isset($_POST['rpmrdef_add_link_control'])) {
+        check_admin_referer('rpmrdef_linkcontrol_add_nonce');
         $link_raw = isset($_POST['link']) ? trim((string) wp_unslash($_POST['link'])) : '';
         $list_l   = (($_POST['list'] ?? 'black') === 'white') ? 'white' : 'black';
-        $clean    = mrdef_is_valid_link($link_raw);
+        $clean    = rpmrdef_is_valid_link($link_raw);
         if ($clean === false) {
             $save_link = '1';
         } else {
-            $save_link = mrdef_db_add_link($clean, $list_l) ? '0' : '1';
+            $save_link = rpmrdef_db_add_link($clean, $list_l) ? '0' : '1';
         }
     }
     // --- fim novo ---
 
-    if (isset($_POST['mrdef_add_ip_control'])) {
+    if (isset($_POST['rpmrdef_add_ip_control'])) {
         $ip         = isset($_POST['ip']) ? trim(sanitize_text_field(wp_unslash($_POST['ip']))) : '';
         $list       = isset($_POST['list']) ? sanitize_key(wp_unslash($_POST['list'])) : 'black';
         $isblock    =   ($list === 'black' ? 'sim' : 'não');
-        $rang = mrdef_is_valid_ips($ip);
-        check_admin_referer('mrdef_ipcontrol_add_id_nonce');
+        $rang = rpmrdef_is_valid_ips($ip);
+        check_admin_referer('rpmrdef_ipcontrol_add_id_nonce');
         if (!$rang || !in_array($list, ['white', 'black'], true)) $save = '1';
-        else $save = mrdef_db_add_ip($ip, $list, $isblock, '0') ? '0' : '1';
+        else $save = rpmrdef_db_add_ip($ip, $list, $isblock, '0') ? '0' : '1';
     }
     ?>
     <div class="wp-mrdef container-fluid mrdef-access">
@@ -89,8 +89,8 @@ function mrdef_render_access_control() {
                                 <input type="text" class="form-control" name="link" maxlength="255" required placeholder="exemplo.com ou https://exemplo.com/pagina">
                             </div>
                             <input type="hidden" name="list" value="white">
-                            <?php wp_nonce_field('mrdef_linkcontrol_add_nonce'); ?>
-                            <button type="submit" name="mrdef_add_link_control" class="btn btn-primary">Adicionar</button>
+                            <?php wp_nonce_field('rpmrdef_linkcontrol_add_nonce'); ?>
+                            <button type="submit" name="rpmrdef_add_link_control" class="btn btn-primary">Adicionar</button>
                         </form>
                     </div>
                 </div>
@@ -105,8 +105,8 @@ function mrdef_render_access_control() {
                                 <input type="text" class="form-control" name="link" maxlength="255" required placeholder="exemplo.com ou https://exemplo.com/pagina">
                             </div>
                             <input type="hidden" name="list" value="black">
-                            <?php wp_nonce_field('mrdef_linkcontrol_add_nonce'); ?>
-                            <button type="submit" name="mrdef_add_link_control" class="btn btn-primary">Adicionar</button>
+                            <?php wp_nonce_field('rpmrdef_linkcontrol_add_nonce'); ?>
+                            <button type="submit" name="rpmrdef_add_link_control" class="btn btn-primary">Adicionar</button>
                         </form>
                     </div>
                 </div>
@@ -124,7 +124,7 @@ function mrdef_render_access_control() {
                                 <label class="form-label">CIDR</label>
                                 <input type="text" class="form-control" name="ip" id="mrdefCIDRAddId" placeholder="192.168.1.1">
                             </div>
-                            <input type="hidden" name="action" value="mrdef_check_cidr_ip">
+                            <input type="hidden" name="action" value="rpmrdef_check_cidr_ip">
                             <button type="submit" class="btn btn-primary">Consultar</button>
                         </form>
                         <div  id="mrdefCIDRMsg" class="mt-2"></div>
@@ -147,8 +147,8 @@ function mrdef_render_access_control() {
                                     <option value="black" selected>Blacklist</option>
                                 </select>
                             </div>
-                            <?php wp_nonce_field('mrdef_ipcontrol_add_id_nonce'); ?>
-                            <button type="submit" name="mrdef_add_ip_control" class="btn btn-primary">Adicionar</button>
+                            <?php wp_nonce_field('rpmrdef_ipcontrol_add_id_nonce'); ?>
+                            <button type="submit" name="rpmrdef_add_ip_control" class="btn btn-primary">Adicionar</button>
                         </form>
                         <div  id="mrdefIpMsg" class="mt-2"></div>
                     </div>
@@ -163,7 +163,7 @@ function mrdef_render_access_control() {
                                 <label class="form-label">Range</label>
                                 <input type="text" class="form-control" name="ip" id="mrdefRangeId" placeholder="192.168.1.0/24">
                             </div>
-                            <input type="hidden" name="action" value="mrdef_check_range_ip">
+                            <input type="hidden" name="action" value="rpmrdef_check_range_ip">
                             <button type="submit" class="btn btn-primary">Consultar</button>
                         </form>
                         <div  id="mrdefRangeMsg" class="mt-2"></div>
@@ -175,7 +175,7 @@ function mrdef_render_access_control() {
         <form method="post">
             <div class="row">
                 <div class="col-lg-6 col-sm-12">
-                    <?php wp_nonce_field('mrdef_delete_ip', 'mrdef_delete_ip_nonce'); ?>
+                    <?php wp_nonce_field('rpmrdef_delete_ip', 'rpmrdef_delete_ip_nonce'); ?>
                     <div class="card">
                         <div class="card-header">Whitelist</div>
                         <div class="card-body table-responsive">
@@ -223,7 +223,7 @@ function mrdef_render_access_control() {
             <!-- NOVO: tabelas de links liberados/proibidos -->
             <div class="row">
                 <div class="col-lg-6 col-sm-12">
-                    <?php wp_nonce_field('mrdef_db_delete_link', 'mrdef_db_delete_link_nonce', false); ?>
+                    <?php wp_nonce_field('rpmrdef_db_delete_link', 'rpmrdef_db_delete_link_nonce', false); ?>
                     <div class="card">
                         <div class="card-header">Links Liberados</div>
                         <div class="card-body table-responsive">
@@ -406,11 +406,11 @@ function mrdef_render_access_control() {
             const btn   = $(this);
             const row   = btn.closest('tr');
             const id    = btn.data('id');
-            const nonce = $('#mrdef_db_delete_link_nonce').val();
+            const nonce = $('#rpmrdef_db_delete_link_nonce').val();
             if (!id) return;
             btn.prop('disabled', true).text('Removendo...');
             $.post(ajaxurl, {
-                action: 'mrdef_delete_link_ajax',
+                action: 'rpmrdef_delete_link_ajax',
                 id: id,
                 nonce: nonce
             })

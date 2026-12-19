@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!confirm('Remover este IP?')) return;
       const id = this.getAttribute('data-id');
       const fd = new FormData();
-      fd.append('action', 'mrdef_delete_ip_ajax');
+      fd.append('action', 'rpmrdef_delete_ip_ajax');
       fd.append('nonce', mrdefVars.nonce);
       fd.append('id', id);
       fetch(mrdefVars.ajaxUrl, { method: 'POST', body: fd })
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!confirm('Remover este link?')) return;
       const id = this.getAttribute('data-id');
       const fd = new FormData();
-      fd.append('action', 'mrdef_db_delete_link'); 
+      fd.append('action', 'rpmrdef_db_delete_link'); 
       fd.append('nonce', mrdefVars.nonce);
       fd.append('id', id);
       fetch(mrdefVars.ajaxUrl, { method: 'POST', body: fd })

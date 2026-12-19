@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function () {
         checkbox.addEventListener('change', function () {
 
             const data = new FormData();
-            data.append('action', 'mrdef_toggle_setting');
+            data.append('action', 'rpmrdef_toggle_setting');
             data.append('nonce', mrdefSettings.nonce);
             data.append('option', this.dataset.option);
             data.append('value', this.checked ? 1 : 0);

@@ -2,7 +2,7 @@
 // pages/page_logs.php 
 if (!defined('ABSPATH')) { exit; }
 
-function mrdef_render_logs_hub(): void {
+function rpmrdef_render_logs_hub(): void {
     if (!current_user_can('manage_options')) { return; }
     $reports = [
         ['mrdef-logs', 'Detalhes e Monitoramento', 'Consulte eventos de acesso, IPs, URLs e User-Agents, com tabela e gráfico mensal.', 'dashicons-chart-line'],
@@ -33,29 +33,29 @@ function mrdef_render_logs_hub(): void {
     <?php
 }
 
-function mrdef_render_logs() {
+function rpmrdef_render_logs() {
     if (!current_user_can('manage_options')) { return; }
     
     $get_log = isset($_GET['log']) ? $_GET['log'] : null;
     
-    $logs = mrdef_db_get_logs(null,$get_log); // Mantém a chamada original para a tabela
-    $monthly_data = mrdef_db_get_logs_monthly_data(null,$get_log); // Nova chamada para os dados do gráfico
+    $logs = rpmrdef_db_get_logs(null,$get_log); // Mantém a chamada original para a tabela
+    $monthly_data = rpmrdef_db_get_logs_monthly_data(null,$get_log); // Nova chamada para os dados do gráfico
     
     // Processa os dados para o formato ApexCharts
     $categories = array_column($monthly_data, 'month');
     $series_data = array_column($monthly_data, 'count');
 
-    wp_enqueue_style('mrdef-admincss',                  MRDEF_PLUGIN_URL . 'assets/css/admin.css',                      [], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-card',                      MRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',                 ['mrdef-admincss'], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-bootstrap.min',             MRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',      [], '5.3.8', 'all');
-    wp_enqueue_style('mrdef-dataTables.bootstrap5.min', MRDEF_PLUGIN_URL . 'assets/css/externo_dataTables.bootstrap5.min.css', [], '1.13.6', 'all');
+    wp_enqueue_style('mrdef-admincss',                  RPMRDEF_PLUGIN_URL . 'assets/css/admin.css',                      [], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-card',                      RPMRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',                 ['mrdef-admincss'], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-bootstrap.min',             RPMRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',      [], '5.3.8', 'all');
+    wp_enqueue_style('mrdef-dataTables.bootstrap5.min', RPMRDEF_PLUGIN_URL . 'assets/css/externo_dataTables.bootstrap5.min.css', [], '1.13.6', 'all');
     
     
-    wp_enqueue_script('datatables-js',      MRDEF_PLUGIN_URL . 'assets/js/externo_jquery.dataTables.min.js', ['jquery'], null, true);
-    wp_enqueue_script('datatables-bs-js',   MRDEF_PLUGIN_URL . 'assets/js/externo_dataTables.bootstrap5.min.js', ['datatables-js'], null, true);
+    wp_enqueue_script('datatables-js',      RPMRDEF_PLUGIN_URL . 'assets/js/externo_jquery.dataTables.min.js', ['jquery'], null, true);
+    wp_enqueue_script('datatables-bs-js',   RPMRDEF_PLUGIN_URL . 'assets/js/externo_dataTables.bootstrap5.min.js', ['datatables-js'], null, true);
 
     // ApexCharts (CDN) - NOVO
-    wp_enqueue_script('apexcharts-js', MRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js', [], null, true);
+    wp_enqueue_script('apexcharts-js', RPMRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js', [], null, true);
 
     ?>
     <div class="wp-mrdef container-fluid mrdef-report-page">

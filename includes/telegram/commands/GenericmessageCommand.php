@@ -21,7 +21,7 @@ class GenericmessageCommand extends SystemCommand
     {
         $message = $this->getMessage();
 
-        if ($message && \mrdef_telegram_handle_add_conversation($message)) {
+        if ($message && \rpmrdef_telegram_handle_add_conversation($message)) {
             return Request::emptyResponse();
         }
 

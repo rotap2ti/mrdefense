@@ -21,7 +21,7 @@ class PainelCommand extends AdminCommand
     public function execute(): ServerResponse
     {
         $message = $this->getMessage();
-        \mrdef_telegram_send_panel((int) $message->getChat()->getId());
+        \rpmrdef_telegram_send_panel((int) $message->getChat()->getId());
 
         return Request::emptyResponse();
     }

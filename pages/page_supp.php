@@ -2,11 +2,11 @@
 // Documentação da área administrativa do Mr Defense.
 if (!defined('ABSPATH')) { exit; }
 
-function mrdef_render_support_page(): void {
+function rpmrdef_render_support_page(): void {
     if (!current_user_can('manage_options')) { return; }
 
-    wp_enqueue_style('mrdef-admincss', MRDEF_PLUGIN_URL . 'assets/css/admin.css', [], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-card', MRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css', ['mrdef-admincss'], MRDEF_VERSION);
+    wp_enqueue_style('mrdef-admincss', RPMRDEF_PLUGIN_URL . 'assets/css/admin.css', [], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-card', RPMRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css', ['mrdef-admincss'], RPMRDEF_VERSION);
 
     $admin_page = static function (string $slug): string {
         return esc_url(admin_url('admin.php?page=' . rawurlencode($slug)));

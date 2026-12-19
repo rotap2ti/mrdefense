@@ -19,7 +19,7 @@ class LinksBloqueadosCommand extends AdminCommand
     public function execute(): ServerResponse
     {
         $message = $this->getMessage();
-        \mrdef_telegram_send_list((int) $message->getChat()->getId(), 'link', 'black', 1);
+        \rpmrdef_telegram_send_list((int) $message->getChat()->getId(), 'link', 'black', 1);
 
         return Request::emptyResponse();
     }

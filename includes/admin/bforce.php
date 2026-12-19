@@ -2,11 +2,11 @@
 // includes/admin/bforce.php  
 if (!defined('ABSPATH')) { exit; }
 
-function mrdef_render_bforce() {
+function rpmrdef_render_bforce() {
     if (!current_user_can('manage_options')) { return; }
 
-    $logs = mrdef_db_get_bforce(); // Mantém a chamada original para a tabela
-    $monthly_data = mrdef_db_get_bforce_monthly_data(); // Nova chamada para os dados do gráfico
+    $logs = rpmrdef_db_get_bforce(); // Mantém a chamada original para a tabela
+    $monthly_data = rpmrdef_db_get_bforce_monthly_data(); // Nova chamada para os dados do gráfico
     
     // Processa os dados para o formato ApexCharts 
     $categories = array_column($monthly_data, 'month');
@@ -23,18 +23,18 @@ function mrdef_render_bforce() {
     wp_enqueue_script('apexcharts-js', 'https://cdn.jsdelivr.net/npm/apexcharts', [], null, true);
 */
 
-    wp_enqueue_style('mrdef-admincss',                  MRDEF_PLUGIN_URL . 'assets/css/admin.css',                      [], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-card',                      MRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',                 ['mrdef-admincss'], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-bootstrap.min',             MRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',      [], '5.3.8', 'all');
-    wp_enqueue_style('mrdef-dataTables.bootstrap5.min', MRDEF_PLUGIN_URL . 'assets/css/externo_dataTables.bootstrap5.min.css', [], '1.13.6', 'all');
-    wp_enqueue_style('mrdef-fontawesome.min',           MRDEF_PLUGIN_URL . 'assets/css/externo_fontawesome.css',        [], '4.7.0', 'all');
+    wp_enqueue_style('mrdef-admincss',                  RPMRDEF_PLUGIN_URL . 'assets/css/admin.css',                      [], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-card',                      RPMRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',                 ['mrdef-admincss'], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-bootstrap.min',             RPMRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',      [], '5.3.8', 'all');
+    wp_enqueue_style('mrdef-dataTables.bootstrap5.min', RPMRDEF_PLUGIN_URL . 'assets/css/externo_dataTables.bootstrap5.min.css', [], '1.13.6', 'all');
+    wp_enqueue_style('mrdef-fontawesome.min',           RPMRDEF_PLUGIN_URL . 'assets/css/externo_fontawesome.css',        [], '4.7.0', 'all');
     
     
-    wp_enqueue_script('datatables-js',      MRDEF_PLUGIN_URL . 'assets/js/externo_jquery.dataTables.min.js', ['jquery'], null, true);
-    wp_enqueue_script('datatables-bs-js',   MRDEF_PLUGIN_URL . 'assets/js/externo_dataTables.bootstrap5.min.js', ['datatables-js'], null, true);
+    wp_enqueue_script('datatables-js',      RPMRDEF_PLUGIN_URL . 'assets/js/externo_jquery.dataTables.min.js', ['jquery'], null, true);
+    wp_enqueue_script('datatables-bs-js',   RPMRDEF_PLUGIN_URL . 'assets/js/externo_dataTables.bootstrap5.min.js', ['datatables-js'], null, true);
 
     // ApexCharts (CDN) - NOVO
-    wp_enqueue_script('apexcharts-js', MRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js', [], null, true);
+    wp_enqueue_script('apexcharts-js', RPMRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js', [], null, true);
 
 
     ?>  
@@ -127,7 +127,7 @@ function mrdef_render_bforce() {
     <script>
     jQuery(document).ready(function($){
     
-        const nonce = '<?php echo wp_create_nonce('mrdef_bforce_nonce'); ?>';
+        const nonce = '<?php echo wp_create_nonce('rpmrdef_bforce_nonce'); ?>';
         let deleteId = null;
     
         // Tooltips
@@ -139,7 +139,7 @@ function mrdef_render_bforce() {
             const id = $(this).data('id');
     
             $.post(ajaxurl, {
-                action: 'mrdef_view_log',
+                action: 'rpmrdef_view_log',
                 id: id,
                 nonce: nonce
             }, function (response) {
@@ -163,7 +163,7 @@ function mrdef_render_bforce() {
         $('#mrdefConfirmDelete').on('click', function () {
     
             $.post(ajaxurl, {
-                action: 'mrdef_soft_delete',
+                action: 'rpmrdef_soft_delete',
                 id: deleteId,
                 nonce: nonce
             }, function (response) {

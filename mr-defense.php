@@ -3,15 +3,15 @@
 /*
  *
  * @wordpress-plugin
- * Plugin Name:       Mr Defense
- * Plugin URI:        https://github.com/rotap2ti/mrdefense
+ * Author:            Rota Paralela
  * Author URI:        https://rotaparalela.com.br/
+ * Plugin URI:        https://github.com/rotap2ti/mrdefense
+ * Plugin Name:       Mr Defense
  * Tags:              Security, Firewall, Activity log
- * Description:       Firewall L7 para controle de acesso ao wp-admin, admin-ajax e endpoints críticos via IP, reputação e heurística.
+ * Description:       Firewall L7 criado por Rota Paralela para controle de acesso ao wp-admin, admin-ajax e endpoints críticos via IP, reputação e heurística.
  * Version:           1.0.2
  * Stable tag:        1.0.2
  * Tested up to:      6.9
- * Author:            Rota Paralela
  * License:           GPLv2 or later
  * Text Domain:       mr-defense
  */
@@ -35,34 +35,72 @@ $host = $_SERVER['HTTP_HOST']
     ?? $_SERVER['HOSTNAME']
     ?? 'localhost';
 
-define('MRDEF_VERSION',         '1.a.6');
-define('MRDEF_DB_VERSION',      '5');
-define('MRDEF_PLUGIN_FILE',     __FILE__);
-define('MRDEF_PLUGIN_DIR',      plugin_dir_path(__FILE__));
-define('MRDEF_PLUGIN_URL',      plugin_dir_url(__FILE__));
-define('MRDEF_TABLE_IPCONTROL', 'mrdef_ipcontrol');
-define('MRDEF_TABLE_LOGS',      'mrdef_denial_logs');
-define('MRDEF_TABLE_LOGR',      'mrdef_log_reg');
-define('MRDEF_CAP_XMLRPC',      'mrdef_cap_xml');
-define('MRDEF_TABLE_BFORCE',    'mrdef_bforce');
-define('MRDEF_TABLE_BATCHLOG',  'mrdef_batch_logs');
+define('RPMRDEF_VERSION',         '1.a.6');
+define('RPMRDEF_DB_VERSION',      '5');
+define('RPMRDEF_PLUGIN_FILE',     __FILE__);
+define('RPMRDEF_PLUGIN_DIR',      plugin_dir_path(__FILE__));
+define('RPMRDEF_PLUGIN_URL',      plugin_dir_url(__FILE__));
+define('RPMRDEF_TABLE_IPCONTROL', 'rpmrdef_ipcontrol');
+define('RPMRDEF_TABLE_LOGS',      'rpmrdef_denial_logs');
+define('RPMRDEF_TABLE_LOGR',      'rpmrdef_log_reg');
+define('RPMRDEF_CAP_XMLRPC',      'rpmrdef_cap_xml');
+define('RPMRDEF_TABLE_BFORCE',    'rpmrdef_bforce');
+define('RPMRDEF_TABLE_BATCHLOG',  'rpmrdef_batch_logs');
+
+/** Migrate persisted names from earlier releases before reading plugin settings. */
+function rpmrdef_migrate_legacy_prefixes(): void {
+    global $wpdb;
+
+    $legacy_options = $wpdb->get_col(
+        $wpdb->prepare(
+            "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+            $wpdb->esc_like('mrdef_') . '%'
+        )
+    );
+
+    foreach ((array) $legacy_options as $old_name) {
+        $new_name = 'rpm' . $old_name;
+        if (get_option($new_name, null) === null) {
+            update_option($new_name, get_option($old_name), false);
+        }
+        delete_option($old_name);
+    }
+
+    $table_suffixes = [
+        'ipcontrol', 'denial_logs', 'log_reg', 'cap_xml', 'bforce',
+        'batch_logs', 'links', 'ip_geo_cache',
+    ];
+
+    foreach ($table_suffixes as $suffix) {
+        $old_table = $wpdb->prefix . 'mrdef_' . $suffix;
+        $new_table = $wpdb->prefix . 'rpmrdef_' . $suffix;
+        $old_found = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($old_table)));
+        $new_found = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($new_table)));
+
+        if ($old_found === $old_table && $new_found !== $new_table) {
+            $wpdb->query("RENAME TABLE `{$old_table}` TO `{$new_table}`");
+        }
+    }
+}
+
+rpmrdef_migrate_legacy_prefixes();
 
 
 define(
-    'MRDEF_SQL_DATA_MONTH',
+    'RPMRDEF_SQL_DATA_MONTH',
     "`data` >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
      AND `data` < DATE_ADD(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 1 MONTH)"
 );
 
-$tchat_id = get_option('mrdef_telegram_chat_id');
+$tchat_id = get_option('rpmrdef_telegram_chat_id');
 
 // Canais do Telegram gerenciados pelo bot.
-define('MRDEF_CHANNEL_ALERTAS',  $tchat_id);
-define('MRDEF_CHANNEL_NOTICIAS', $tchat_id);
+define('RPMRDEF_CHANNEL_ALERTAS',  $tchat_id);
+define('RPMRDEF_CHANNEL_NOTICIAS', $tchat_id);
 
 define(
-    'MRDEF_ACCESS_CURL',
-    'MRDEF/' . MRDEF_VERSION . ' (+WordPress:' . $scheme . '://' . $host . ')'
+    'RPMRDEF_ACCESS_CURL',
+    'RPMRDEF/' . RPMRDEF_VERSION . ' (+WordPress:' . $scheme . '://' . $host . ')'
 );
 
 
@@ -75,11 +113,11 @@ define(
  * Arquivos principais.
  */
 
-require_once MRDEF_PLUGIN_DIR . 'includes/add_actions.php';
-require_once MRDEF_PLUGIN_DIR . 'includes/add_shortcodes.php';
+require_once RPMRDEF_PLUGIN_DIR . 'includes/add_actions.php';
+require_once RPMRDEF_PLUGIN_DIR . 'includes/add_shortcodes.php';
 
-if (is_readable(MRDEF_PLUGIN_DIR . 'vendor/autoload.php')) {
-    require_once MRDEF_PLUGIN_DIR . 'vendor/autoload.php';
+if (is_readable(RPMRDEF_PLUGIN_DIR . 'vendor/autoload.php')) {
+    require_once RPMRDEF_PLUGIN_DIR . 'vendor/autoload.php';
 }
 
 
@@ -87,7 +125,7 @@ if (is_readable(MRDEF_PLUGIN_DIR . 'vendor/autoload.php')) {
  * Carrega páginas.
  */
 
-$files = glob(MRDEF_PLUGIN_DIR . 'pages/page_*.php');
+$files = glob(RPMRDEF_PLUGIN_DIR . 'pages/page_*.php');
 
 if ($files) {
 
@@ -106,15 +144,15 @@ if ($files) {
  * Administração.
  */
 
-require_once MRDEF_PLUGIN_DIR . 'includes/admin/access-control.php';
-require_once MRDEF_PLUGIN_DIR . 'includes/admin/bforce.php';
-require_once MRDEF_PLUGIN_DIR . 'includes/admin/settings.php';
-require_once MRDEF_PLUGIN_DIR . 'includes/admin/twofactor.php'; 
-require_once MRDEF_PLUGIN_DIR . 'includes/admin/telegram-profile.php';
-require_once MRDEF_PLUGIN_DIR . 'includes/admin/block-pages.php';
+require_once RPMRDEF_PLUGIN_DIR . 'includes/admin/access-control.php';
+require_once RPMRDEF_PLUGIN_DIR . 'includes/admin/bforce.php';
+require_once RPMRDEF_PLUGIN_DIR . 'includes/admin/settings.php';
+require_once RPMRDEF_PLUGIN_DIR . 'includes/admin/twofactor.php'; 
+require_once RPMRDEF_PLUGIN_DIR . 'includes/admin/telegram-profile.php';
+require_once RPMRDEF_PLUGIN_DIR . 'includes/admin/block-pages.php';
 
-$prefix = 'mrdef_';
-$dir    = MRDEF_PLUGIN_DIR . 'functions/';
+$prefix = 'rpmrdef_';
+$dir    = RPMRDEF_PLUGIN_DIR . 'functions/';
 
 if (is_dir($dir)) {
 
@@ -145,95 +183,95 @@ if (is_dir($dir)) {
     }
 }
 
-register_activation_hook(MRDEF_PLUGIN_FILE, function () {
+register_activation_hook(RPMRDEF_PLUGIN_FILE, function () {
 
-    mrdef_db_maybe_create_tables();
+    rpmrdef_db_maybe_create_tables();
     global $wpdb;
-    $batch_table = $wpdb->prefix . MRDEF_TABLE_BATCHLOG;
+    $batch_table = $wpdb->prefix . RPMRDEF_TABLE_BATCHLOG;
     $table_found = $wpdb->get_var(
         $wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($batch_table))
     );
     if ($table_found === $batch_table) {
-        update_option('mrdef_db_version', MRDEF_DB_VERSION, false);
+        update_option('rpmrdef_db_version', RPMRDEF_DB_VERSION, false);
     }
 
-    add_option('mrdef_enabled', 0);
-    add_option('mrdef_allow_residential_only', 0);
+    add_option('rpmrdef_enabled', 0);
+    add_option('rpmrdef_allow_residential_only', 0);
 
-    add_option('mrdef_abuseipdb_token', '');
-    add_option('mrdef_abuseipdb_num_reputation', 70);
+    add_option('rpmrdef_abuseipdb_token', '');
+    add_option('rpmrdef_abuseipdb_num_reputation', 70);
 
-    add_option('mrdef_api_geo_tkn', '');
+    add_option('rpmrdef_api_geo_tkn', '');
 
-    add_option('mrdef_block_admin_ajax', 0);
-    add_option('mrdef_block_wp_admin', 0);
+    add_option('rpmrdef_block_admin_ajax', 0);
+    add_option('rpmrdef_block_wp_admin', 0);
 
-    add_option('mrdef_block_mode_level', '');
+    add_option('rpmrdef_block_mode_level', '');
 
-    add_option('mrdef_bruteforce_threshold', 3);
-    add_option('mrdef_bruteforce_window', 300);
+    add_option('rpmrdef_bruteforce_threshold', 3);
+    add_option('rpmrdef_bruteforce_window', 300);
 
-    add_option('mrdef_dashboard_chart_days', 30);
+    add_option('rpmrdef_dashboard_chart_days', 30);
 
-    add_option('mrdef_enable_heuristics', 0);
-    add_option('mrdef_enable_httponly', 0);
-    add_option('mrdef_enable_useragent_filter', 0);
+    add_option('rpmrdef_enable_heuristics', 0);
+    add_option('rpmrdef_enable_httponly', 0);
+    add_option('rpmrdef_enable_useragent_filter', 0);
 
-    add_option('mrdef_heuristic_level', '');
+    add_option('rpmrdef_heuristic_level', '');
 
-    add_option('mrdef_limit_user_agent_name', 32);
-    add_option('mrdef_limit_log_dashboard', 5);
+    add_option('rpmrdef_limit_user_agent_name', 32);
+    add_option('rpmrdef_limit_log_dashboard', 5);
 
-    add_option('mrdef_penalty_base_minutes', 30);
+    add_option('rpmrdef_penalty_base_minutes', 30);
 
-    add_option('mrdef_proxycheck_key', '');
+    add_option('rpmrdef_proxycheck_key', '');
 
-    add_option('mrdef_reputation_enabled', 0);
+    add_option('rpmrdef_reputation_enabled', 0);
 
-    add_option('mrdef_telegram_chat_id', '');
-    add_option('mrdef_telegram_token', '');
+    add_option('rpmrdef_telegram_chat_id', '');
+    add_option('rpmrdef_telegram_token', '');
 
     /**
      * 2FA
      */
-    add_option('mrdef_2fa_enabled', 0);
-    add_option('mrdef_2fa_telegram_chat_id', '');
-    add_option('mrdef_2fa_telegram_token', '');
+    add_option('rpmrdef_2fa_enabled', 0);
+    add_option('rpmrdef_2fa_telegram_chat_id', '');
+    add_option('rpmrdef_2fa_telegram_token', '');
 
-    add_option('mrdef_textarea_message', '');
-    add_option('mrdef_block_message', 'Acesso negado. Este endereço IP não está autorizado.');
-    add_option('mrdef_telegram_message_template', "❌ {type}\n{message}\nIP: {ip}\nMotivo: {reason}\nURL: {url}\nData: {date}");
-    add_option('mrdef_country_gate_enabled', 1);
+    add_option('rpmrdef_textarea_message', '');
+    add_option('rpmrdef_block_message', 'Acesso negado. Este endereço IP não está autorizado.');
+    add_option('rpmrdef_telegram_message_template', "❌ {type}\n{message}\nIP: {ip}\nMotivo: {reason}\nURL: {url}\nData: {date}");
+    add_option('rpmrdef_country_gate_enabled', 1);
 
-    add_option('mrdef_register_log_level', '');
-    add_option('mrdef_residential_access', '');
+    add_option('rpmrdef_register_log_level', '');
+    add_option('rpmrdef_residential_access', '');
 
-    add_option('mrdef_vpn_proxy_block_enabled', 0);
+    add_option('rpmrdef_vpn_proxy_block_enabled', 0);
 
-    add_option('mrdef_webhook_enabled', 0);
+    add_option('rpmrdef_webhook_enabled', 0);
 });
 
 // Create or upgrade plugin tables on existing installations after updates.
 add_action('plugins_loaded', function () {
-    if ((string) get_option('mrdef_db_version', '') === MRDEF_DB_VERSION) {
+    if ((string) get_option('rpmrdef_db_version', '') === RPMRDEF_DB_VERSION) {
         return;
     }
 
-    mrdef_db_maybe_create_tables();
+    rpmrdef_db_maybe_create_tables();
 
     global $wpdb;
-    $batch_table = $wpdb->prefix . MRDEF_TABLE_BATCHLOG;
+    $batch_table = $wpdb->prefix . RPMRDEF_TABLE_BATCHLOG;
     $table_found = $wpdb->get_var(
         $wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($batch_table))
     );
 
     if ($table_found === $batch_table) {
-        update_option('mrdef_db_version', MRDEF_DB_VERSION, false);
+        update_option('rpmrdef_db_version', RPMRDEF_DB_VERSION, false);
     }
 }, 5);
 
 // Keep request capture active even when firewall enforcement is disabled.
-add_action('init', 'mrdef_cap_rqs_batch', 0);
+add_action('init', 'rpmrdef_cap_rqs_batch', 0);
 
 /**
  * Proteções principais.
@@ -241,19 +279,19 @@ add_action('init', 'mrdef_cap_rqs_batch', 0);
 
 add_action('init', function () {
 
-    if (!(int) get_option('mrdef_enabled', 0)) {
+    if (!(int) get_option('rpmrdef_enabled', 0)) {
         return;
     }
 
-    mrdef_cap_rqs_xmlrpc();
+    rpmrdef_cap_rqs_xmlrpc();
 
     /**
      * Bypass do firewall para webhook Telegram.
      */
 
     if (
-        function_exists('mrdef_is_telegram_webhook_request')
-        && mrdef_is_telegram_webhook_request()
+        function_exists('rpmrdef_is_telegram_webhook_request')
+        && rpmrdef_is_telegram_webhook_request()
     ) {
         return;
     }
@@ -263,7 +301,7 @@ add_action('init', function () {
      * Obtém IP.
      */
 
-    $ip = mrdef_get_client_ip();
+    $ip = rpmrdef_get_client_ip();
 
     if (!$ip) {
         exit;
@@ -274,7 +312,7 @@ add_action('init', function () {
      * Whitelist.
      */
 
-    if (mrdef_is_listed($ip, 'white', 'não')) {
+    if (rpmrdef_is_listed($ip, 'white', 'não')) {
         return;
     }
 
@@ -283,9 +321,9 @@ add_action('init', function () {
      * Blacklist.
      */
 
-    if (mrdef_is_listed($ip, 'black', 'sim')) {
+    if (rpmrdef_is_listed($ip, 'black', 'sim')) {
 
-        mrdef_die_blocked(
+        rpmrdef_die_blocked(
             $ip,
             'Sem Acesso a Página.',
             false,
@@ -301,7 +339,7 @@ add_action('init', function () {
 
     $req_url = $_SERVER['REQUEST_URI'] ?? '';
     if (strpos($req_url, 'wp-login.php') === false) {
-        mrdef_db_set_logreg();
+        rpmrdef_db_set_logreg();
     }
 
     if ($req_url === '') {
@@ -317,7 +355,7 @@ add_action('init', function () {
      * Lista branca de páginas.
      */
 
-    if (mrdef_page_listed($req_url, 'white')) {
+    if (rpmrdef_page_listed($req_url, 'white')) {
         return;
     }
 
@@ -326,9 +364,9 @@ add_action('init', function () {
      * Lista negra de páginas.
      */
 
-    if (mrdef_page_listed($req_url, 'black')) {
+    if (rpmrdef_page_listed($req_url, 'black')) {
 
-        mrdef_die_blocked(
+        rpmrdef_die_blocked(
             $ip,
             'Acesso a Página Negada.',
             true
@@ -346,10 +384,10 @@ add_action('init', function () {
 
     if (
         strpos($req_url, 'wp-login.php') !== false
-        && get_option('mrdef_enable_httponly', 1)
+        && get_option('rpmrdef_enable_httponly', 1)
     ) {
 
-        mrdef_harden_session_before_login();
+        rpmrdef_harden_session_before_login();
     }
 
 
@@ -359,16 +397,16 @@ add_action('init', function () {
 
     if (
         !$is_login_request &&
-        !mrdef_is_listed($ip, 'white', 'não')
+        !rpmrdef_is_listed($ip, 'white', 'não')
         && (int) get_option(
-            'mrdef_abuseipdb_register_reputation',
+            'rpmrdef_abuseipdb_register_reputation',
             ''
         ) === 1
     ) {
 
         global $wpdb;
 
-        $abuseip = mrdef_check_abuse_api();
+        $abuseip = rpmrdef_check_abuse_api();
 
         $reputation =
             $abuseip['data']['abuseConfidenceScore']
@@ -376,13 +414,13 @@ add_action('init', function () {
 
         if (
             (int) get_option(
-                'mrdef_abuseipdb_min_reputation',
+                'rpmrdef_abuseipdb_min_reputation',
                 ''
             ) <= $reputation
         ) {
 
             $table =
-                $wpdb->prefix . MRDEF_TABLE_IPCONTROL;
+                $wpdb->prefix . RPMRDEF_TABLE_IPCONTROL;
 
             $ipcon = [
                 'ip'         => sanitize_text_field($ip),
@@ -409,7 +447,7 @@ add_action('init', function () {
             );
 
             if ($reputation_inserted) {
-                mrdef_notify_if_severe(
+                rpmrdef_notify_if_severe(
                     $ip,
                     'IP identificado pelo AbuseIPDB.',
                     null,
@@ -427,9 +465,9 @@ add_action('init', function () {
 
     if (
         !$is_login_request &&
-        !mrdef_is_listed($ip, 'white', 'não')
+        !rpmrdef_is_listed($ip, 'white', 'não')
         && get_option(
-            'mrdef_block_mode_level',
+            'rpmrdef_block_mode_level',
             ''
         ) === 'hard'
     ) {
@@ -446,18 +484,18 @@ add_action('init', function () {
         !$is_login_request &&
         strlen($usr_agn)
         < (int) get_option(
-            'mrdef_limit_user_agent_name',
+            'rpmrdef_limit_user_agent_name',
             ''
         )
     ) {
 
-        mrdef_die_blocked(
+        rpmrdef_die_blocked(
             $ip,
             'User Agent com ' .
             strlen($usr_agn) .
             ' caracteres, minimo exigido é: ' .
             (int) get_option(
-                'mrdef_limit_user_agent_name',
+                'rpmrdef_limit_user_agent_name',
                 ''
             ) .
             ".\nUA: " .
@@ -474,7 +512,7 @@ add_action('init', function () {
 
     if (is_admin() || wp_doing_ajax()) {
 
-        mrdef_check_request_and_block_if_needed($ip);
+        rpmrdef_check_request_and_block_if_needed($ip);
     }
 }, 1);
 
@@ -485,27 +523,27 @@ add_action('init', function () {
 
 add_action('admin_init', function () {
 
-    if (!(int) get_option('mrdef_enabled', 0)) {
+    if (!(int) get_option('rpmrdef_enabled', 0)) {
         return;
     }
 
-    $ip = mrdef_get_client_ip();
+    $ip = rpmrdef_get_client_ip();
 
     if (!$ip) {
         exit;
     }
 
-    if (get_option('mrdef_enable_httponly', 1)) {
+    if (get_option('rpmrdef_enable_httponly', 1)) {
 
-        mrdef_harden_session_before_login();
+        rpmrdef_harden_session_before_login();
     }
 
     if (
-        get_option('mrdef_block_admin_ajax', 1)
+        get_option('rpmrdef_block_admin_ajax', 1)
         && wp_doing_ajax()
     ) {
 
-        mrdef_check_request_and_block_if_needed($ip);
+        rpmrdef_check_request_and_block_if_needed($ip);
     }
 }, 1);
 

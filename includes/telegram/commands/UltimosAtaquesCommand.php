@@ -19,7 +19,7 @@ class UltimosAtaquesCommand extends AdminCommand
     {
         global $wpdb;
 
-        $table = $wpdb->prefix . \MRDEF_TABLE_BATCHLOG;
+        $table = $wpdb->prefix . \RPMRDEF_TABLE_BATCHLOG;
         $rows  = $wpdb->get_results(
             "SELECT `ip`, `created_at`, `method`
              FROM `{$table}`

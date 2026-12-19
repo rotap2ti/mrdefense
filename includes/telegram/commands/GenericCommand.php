@@ -24,7 +24,7 @@ class GenericCommand extends UserCommand
 
         // Respostas de caminho começadas por / (ex.: /wp-admin/) são
         // encaminhadas pela biblioteca como comando desconhecido.
-        if ($message && mrdef_telegram_handle_add_conversation($message)) {
+        if ($message && rpmrdef_telegram_handle_add_conversation($message)) {
             return Request::emptyResponse();
         }
 

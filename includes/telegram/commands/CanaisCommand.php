@@ -38,7 +38,7 @@ class CanaisCommand extends AdminCommand
         ];
 
         foreach ($channels as $key => $label) {
-            $channelId   = \mrdef_telegram_channel_id($key);
+            $channelId   = \rpmrdef_telegram_channel_id($key);
             $configurado = $channelId !== null && $channelId !== '';
 
             $lines[] = $label;

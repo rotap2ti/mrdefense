@@ -2,24 +2,24 @@
 // pages/page_batch.php
 if (!defined('ABSPATH')) { exit; }
 
-function mrdef_render_batch_logs() {
+function rpmrdef_render_batch_logs() {
     if (!current_user_can('manage_options')) { return; }
 
-    $logs         = mrdef_db_get_batch_logs();
-    $monthly_data = mrdef_db_get_batch_logs_monthly_data();
+    $logs         = rpmrdef_db_get_batch_logs();
+    $monthly_data = rpmrdef_db_get_batch_logs_monthly_data();
 
     $categories  = array_column($monthly_data, 'month');
     $series_data = array_column($monthly_data, 'count');
 
-    wp_enqueue_style('mrdef-admincss',                  MRDEF_PLUGIN_URL . 'assets/css/admin.css',                      [], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-card',                      MRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',                 ['mrdef-admincss'], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-bootstrap.min',             MRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',      [], '5.3.8', 'all');
-    wp_enqueue_style('mrdef-dataTables.bootstrap5.min', MRDEF_PLUGIN_URL . 'assets/css/externo_dataTables.bootstrap5.min.css', [], '1.13.6', 'all');
+    wp_enqueue_style('mrdef-admincss',                  RPMRDEF_PLUGIN_URL . 'assets/css/admin.css',                      [], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-card',                      RPMRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',                 ['mrdef-admincss'], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-bootstrap.min',             RPMRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',      [], '5.3.8', 'all');
+    wp_enqueue_style('mrdef-dataTables.bootstrap5.min', RPMRDEF_PLUGIN_URL . 'assets/css/externo_dataTables.bootstrap5.min.css', [], '1.13.6', 'all');
 
-    wp_enqueue_script('datatables-js',    MRDEF_PLUGIN_URL . 'assets/js/externo_jquery.dataTables.min.js', ['jquery'], null, true);
-    wp_enqueue_script('datatables-bs-js', MRDEF_PLUGIN_URL . 'assets/js/externo_dataTables.bootstrap5.min.js', ['datatables-js'], null, true);
-    wp_enqueue_script('apexcharts-js',    MRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js', [], null, true);
-    wp_enqueue_script('mrdef-bootstrap-modal', MRDEF_PLUGIN_URL . 'assets/js/bootstrap.bundle.min.js', ['jquery'], MRDEF_VERSION, true);
+    wp_enqueue_script('datatables-js',    RPMRDEF_PLUGIN_URL . 'assets/js/externo_jquery.dataTables.min.js', ['jquery'], null, true);
+    wp_enqueue_script('datatables-bs-js', RPMRDEF_PLUGIN_URL . 'assets/js/externo_dataTables.bootstrap5.min.js', ['datatables-js'], null, true);
+    wp_enqueue_script('apexcharts-js',    RPMRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js', [], null, true);
+    wp_enqueue_script('mrdef-bootstrap-modal', RPMRDEF_PLUGIN_URL . 'assets/js/bootstrap.bundle.min.js', ['jquery'], RPMRDEF_VERSION, true);
     ?>
     <div class="wp-mrdef container-fluid mrdef-report-page">
         <header class="mrdef-report-heading"><h1>(Batch REST e wp-admin) Detalhes e Monitoramento</h1></header>
@@ -99,8 +99,8 @@ function mrdef_render_batch_logs() {
             const button = $(this);
             button.prop('disabled', true);
             $.post(ajaxurl, {
-                action: 'mrdef_batch_view_log',
-                nonce: '<?php echo esc_js(wp_create_nonce('mrdef_batch_view_log')); ?>',
+                action: 'rpmrdef_batch_view_log',
+                nonce: '<?php echo esc_js(wp_create_nonce('rpmrdef_batch_view_log')); ?>',
                 id: button.data('id')
             }).done(function (response) {
                 if (!response || !response.success) {

@@ -6,20 +6,20 @@ add_action('admin_menu', function () {
     $cap = 'manage_options';
     $slug = 'mr-defense';
 
-    add_menu_page( 'Mr Defense', 'Mr Defense',                                                      $cap, $slug,    'mrdef_render_dashboard', 'dashicons-shield', 65 );
-    add_submenu_page($slug, 'Dashboard',                        'Dashboard',                        $cap, $slug,                    'mrdef_render_dashboard');
-    add_submenu_page($slug, 'Controle de Acesso',               'Controle de Acesso',               $cap, 'mrdef-access-control',   'mrdef_render_access_control');
-    add_submenu_page($slug, 'Logs',                              'Logs',                             $cap, 'mrdef-log-group',        'mrdef_render_logs_hub');
+    add_menu_page( 'Mr Defense', 'Mr Defense',                                                      $cap, $slug,    'rpmrdef_render_dashboard', 'dashicons-shield', 65 );
+    add_submenu_page($slug, 'Dashboard',                        'Dashboard',                        $cap, $slug,                    'rpmrdef_render_dashboard');
+    add_submenu_page($slug, 'Controle de Acesso',               'Controle de Acesso',               $cap, 'mrdef-access-control',   'rpmrdef_render_access_control');
+    add_submenu_page($slug, 'Logs',                              'Logs',                             $cap, 'mrdef-log-group',        'rpmrdef_render_logs_hub');
     // Configurações é adicionada ao final do menu abaixo.
-    add_submenu_page($slug, 'Mensagens',                         'Mensagens',                         $cap, 'mrdef-messages',         'mrdef_render_messages');
-    add_submenu_page($slug, 'Páginas de bloqueio',               'Páginas de bloqueio',               $cap, 'mrdef-block-pages',      'mrdef_render_block_pages_admin');
-    add_submenu_page($slug, 'Configurações',                    'Configurações',                    $cap, 'mrdef-settings',         'mrdef_render_settings');
+    add_submenu_page($slug, 'Mensagens',                         'Mensagens',                         $cap, 'mrdef-messages',         'rpmrdef_render_messages');
+    add_submenu_page($slug, 'Páginas de bloqueio',               'Páginas de bloqueio',               $cap, 'mrdef-block-pages',      'rpmrdef_render_block_pages_admin');
+    add_submenu_page($slug, 'Configurações',                    'Configurações',                    $cap, 'mrdef-settings',         'rpmrdef_render_settings');
 
     // Registra os relatórios como páginas administrativas sem exibi-los no menu.
-    add_submenu_page($slug, 'Detalhes e Monitoramento', 'Detalhes e Monitoramento', $cap, 'mrdef-logs', 'mrdef_render_logs');
-    add_submenu_page($slug, 'Ataques Batch REST', 'Ataques Batch REST', $cap, 'mr-defense-batch', 'mrdef_render_batch_logs');
-    add_submenu_page($slug, 'Ataques de Força Bruta', 'Ataques de Força Bruta', $cap, 'mrdef-bforce', 'mrdef_render_bforce');
-    add_submenu_page($slug, 'Ataques XML RPC', 'Ataques XML RPC', $cap, 'mrdef-xmlrpc', 'mrdef_render_lxml');
+    add_submenu_page($slug, 'Detalhes e Monitoramento', 'Detalhes e Monitoramento', $cap, 'mrdef-logs', 'rpmrdef_render_logs');
+    add_submenu_page($slug, 'Ataques Batch REST', 'Ataques Batch REST', $cap, 'mr-defense-batch', 'rpmrdef_render_batch_logs');
+    add_submenu_page($slug, 'Ataques de Força Bruta', 'Ataques de Força Bruta', $cap, 'mrdef-bforce', 'rpmrdef_render_bforce');
+    add_submenu_page($slug, 'Ataques XML RPC', 'Ataques XML RPC', $cap, 'mrdef-xmlrpc', 'rpmrdef_render_lxml');
 
     global $submenu;
     $hidden_report_pages = ['mrdef-logs', 'mr-defense-batch', 'mrdef-bforce', 'mrdef-xmlrpc'];
@@ -36,7 +36,7 @@ add_action('admin_menu', function () {
  * Administração / AJAX.
  */
 
-add_action('admin_menu', 'mrdef_register_support_page');
+add_action('admin_menu', 'rpmrdef_register_support_page');
 
 /**
  * Carrega assets no admin.
@@ -55,55 +55,35 @@ add_action('admin_enqueue_scripts', function ($hook) {
 
     wp_enqueue_style(
         'mrdef-admincss',
-        MRDEF_PLUGIN_URL . 'assets/css/admin.css',
+        RPMRDEF_PLUGIN_URL . 'assets/css/admin.css',
         [],
+<<<<<<< HEAD
         (is_file(MRDEF_PLUGIN_DIR . 'assets/css/admin.css') ? (string) filemtime(MRDEF_PLUGIN_DIR . 'assets/css/admin.css') : MRDEF_VERSION)
+=======
+        RPMRDEF_VERSION
+>>>>>>> 93ca8b4 (Ajuste de js)
     );
 
     wp_enqueue_style(
         'mrdef-card',
-        MRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',
+        RPMRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',
         ['mrdef-admincss'],
-        MRDEF_VERSION
+        RPMRDEF_VERSION
     );
 
     wp_enqueue_style(
         'mrdef-bootstrap.min',
-        MRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',
+        RPMRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',
         [],
         '5.3.8',
         'all'
     );
 
     wp_enqueue_script(
-        'mrdef-global',
-        MRDEF_PLUGIN_URL . 'assets/js/dashboard.js',
-        [],
-        MRDEF_VERSION,
-        true
-    );
-
-    wp_enqueue_script(
-        'mrdef-quixnav',
-        MRDEF_PLUGIN_URL . 'assets/js/quixnav-init.js',
-        ['mrdef-global'],
-        MRDEF_VERSION,
-        true
-    );
-
-    wp_enqueue_script(
-        'mrdef-custom',
-        MRDEF_PLUGIN_URL . 'assets/js/custom.min.js',
-        ['mrdef-global'],
-        MRDEF_VERSION,
-        true
-    );
-
-    wp_enqueue_script(
         'mrdef-dashboard',
-        MRDEF_PLUGIN_URL . 'assets/js/admin.js',
-        ['mrdef-global'],
-        MRDEF_VERSION,
+        RPMRDEF_PLUGIN_URL . 'assets/js/admin.js',
+        [],
+        RPMRDEF_VERSION,
         true
     );
 
@@ -112,7 +92,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
         'mrdefVars',
         [
             'ajaxUrl' => admin_url('admin-ajax.php'),
-            'nonce'   => wp_create_nonce('mrdef_delete_ip'),
+            'nonce'   => wp_create_nonce('rpmrdef_delete_ip'),
         ]
     );
 });
@@ -120,31 +100,31 @@ add_action('admin_enqueue_scripts', function ($hook) {
 /**
  * Processa o envio do código. Roda em login_init — o hook mais cedo possível
  * dentro de wp-login.php, antes até da normalização de $action — e só age
- * quando o POST realmente traz mrdef_2fa_code. Isso desacopla totalmente
+ * quando o POST realmente traz rpmrdef_2fa_code. Isso desacopla totalmente
  * a validação do código do roteamento por action/switch do WordPress:
  * não tem como isso "cair" no formulário padrão de usuário/senha.
  */
  
-add_action('login_init', 'mrdef_2fa_handle_code_submission', 1);
+add_action('login_init', 'rpmrdef_2fa_handle_code_submission', 1);
 
 add_action('rest_api_init', function () {
     register_rest_route('mrdef/v1', '/telegram-webhook', [
         'methods'             => 'POST',
-        'callback'            => 'mrdef_telegram_webhook_handle',
-        'permission_callback' => 'mrdef_telegram_webhook_permission',
+        'callback'            => 'rpmrdef_telegram_webhook_handle',
+        'permission_callback' => 'rpmrdef_telegram_webhook_permission',
     ]);
 });
 
-add_action('wp_ajax_mrdef_delete_link_ajax', 'mrdef_delete_link_ajax');
+add_action('wp_ajax_rpmrdef_delete_link_ajax', 'rpmrdef_delete_link_ajax');
 
-add_action('wp_ajax_mrdef_register_webhook', 'mrdef_ajax_register_webhook' );
+add_action('wp_ajax_rpmrdef_register_webhook', 'rpmrdef_ajax_register_webhook' );
 
-add_action('wp_ajax_mrdef_soft_delete', function () {
+add_action('wp_ajax_rpmrdef_soft_delete', function () {
 
-    check_ajax_referer('mrdef_bforce_nonce', 'nonce');
+    check_ajax_referer('rpmrdef_bforce_nonce', 'nonce');
 
     global $wpdb;
-    $table = $wpdb->prefix . MRDEF_TABLE_BFORCE;
+    $table = $wpdb->prefix . RPMRDEF_TABLE_BFORCE;
     $id = absint($_POST['id']);
     $updated = $wpdb->delete( $table, ['id' => $id], ['%s'] );
     if ($updated === false) { wp_send_json_error('Erro ao excluir'); }
@@ -152,12 +132,12 @@ add_action('wp_ajax_mrdef_soft_delete', function () {
 
 });
 
-add_action('wp_ajax_mrdef_view_log', function () {
+add_action('wp_ajax_rpmrdef_view_log', function () {
 
-    check_ajax_referer('mrdef_bforce_nonce', 'nonce');
+    check_ajax_referer('rpmrdef_bforce_nonce', 'nonce');
 
     global $wpdb;
-    $table = $wpdb->prefix . MRDEF_TABLE_BFORCE;
+    $table = $wpdb->prefix . RPMRDEF_TABLE_BFORCE;
     $id = absint($_POST['id']);
     $log = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ) );
     if (!$log) { wp_send_json_error('Registro não encontrado'); }
@@ -174,37 +154,37 @@ add_action('wp_ajax_mrdef_view_log', function () {
 
 });
 
-add_action('wp_ajax_mrdef_batch_view_log', 'mrdef_ajax_batch_view_log');
+add_action('wp_ajax_rpmrdef_batch_view_log', 'rpmrdef_ajax_batch_view_log');
 
-add_action('wp_ajax_mrdef_add_ip_control_ajax', 'mrdef_add_ip_control_ajax' );
+add_action('wp_ajax_rpmrdef_add_ip_control_ajax', 'rpmrdef_add_ip_control_ajax' );
 
-add_action('wp_ajax_mrdef_add_my_ip_ajax', 'mrdef_add_my_ip_ajax' );
+add_action('wp_ajax_rpmrdef_add_my_ip_ajax', 'rpmrdef_add_my_ip_ajax' );
 
-add_action('wp_ajax_mrdef_delete_ip_ajax', 'mrdef_ajax_delete_ip' );
+add_action('wp_ajax_rpmrdef_delete_ip_ajax', 'rpmrdef_ajax_delete_ip' );
 
-add_action('wp_ajax_mrdef_test_telegram', 'mrdef_ajax_test_telegram' );
+add_action('wp_ajax_rpmrdef_test_telegram', 'rpmrdef_ajax_test_telegram' );
 
-add_action('wp_ajax_mrdef_test_abuseip', 'mrdef_ajax_test_abuseip' );
+add_action('wp_ajax_rpmrdef_test_abuseip', 'rpmrdef_ajax_test_abuseip' );
 
-add_action('wp_ajax_mrdef_test_ipgeo', 'mrdef_ajax_test_ipgeo' );
+add_action('wp_ajax_rpmrdef_test_ipgeo', 'rpmrdef_ajax_test_ipgeo' );
 
-add_action('wp_ajax_mrdef_store_features', 'mrdef_ajax_store_features' );
+add_action('wp_ajax_rpmrdef_store_features', 'rpmrdef_ajax_store_features' );
 
 
 /**
  * Login falhou.
  */
 
-add_action('wp_login_failed', 'mrdef_notify_whitelist_login_failure', 10, 1 );
+add_action('wp_login_failed', 'rpmrdef_notify_whitelist_login_failure', 10, 1 );
 
 /*
 
-add_action('wp_ajax_mrdef_view_log', function () {
+add_action('wp_ajax_rpmrdef_view_log', function () {
 
-    check_ajax_referer('mrdef_bforce_nonce', 'nonce');
+    check_ajax_referer('rpmrdef_bforce_nonce', 'nonce');
 
     global $wpdb;
-    $table = $wpdb->prefix . MRDEF_TABLE_BFORCE;
+    $table = $wpdb->prefix . RPMRDEF_TABLE_BFORCE;
     $id = absint($_POST['id']);
     $log = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ) );
     if (!$log) { wp_send_json_error('Registro não encontrado'); }
@@ -221,12 +201,12 @@ add_action('wp_ajax_mrdef_view_log', function () {
 
 });
 
-add_action('wp_ajax_mrdef_soft_delete', function () {
+add_action('wp_ajax_rpmrdef_soft_delete', function () {
 
-    check_ajax_referer('mrdef_bforce_nonce', 'nonce');
+    check_ajax_referer('rpmrdef_bforce_nonce', 'nonce');
     
     global $wpdb;
-    $table = $wpdb->prefix . MRDEF_TABLE_BFORCE;
+    $table = $wpdb->prefix . RPMRDEF_TABLE_BFORCE;
     $id = absint($_POST['id']);
     $updated = $wpdb->delete( $table, ['id' => $id], ['%s'] );
     if ($updated === false) { wp_send_json_error('Erro ao excluir'); }
@@ -241,8 +221,8 @@ add_action('rest_api_init', function () {
 
     register_rest_route('mrdef/v1', '/telegram-webhook', [
         'methods'             => 'POST',
-        'callback'            => 'mrdef_telegram_webhook_handle',
-        'permission_callback' => 'mrdef_telegram_webhook_permission',
+        'callback'            => 'rpmrdef_telegram_webhook_handle',
+        'permission_callback' => 'rpmrdef_telegram_webhook_permission',
     ]);
 });
 */

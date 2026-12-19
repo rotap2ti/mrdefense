@@ -9,17 +9,17 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 
 global $wpdb;
 
-$mrdef_cleanup_site = static function () use ($wpdb): void {
+$rpmrdef_cleanup_site = static function () use ($wpdb): void {
     // These table suffixes match the tables created by the plugin.
     $table_suffixes = [
-        'mrdef_ipcontrol',
-        'mrdef_denial_logs',
-        'mrdef_log_reg',
-        'mrdef_cap_xml',
-        'mrdef_bforce',
-        'mrdef_batch_logs',
-        'mrdef_links',
-        'mrdef_ip_geo_cache',
+        'rpmrdef_ipcontrol',
+        'rpmrdef_denial_logs',
+        'rpmrdef_log_reg',
+        'rpmrdef_cap_xml',
+        'rpmrdef_bforce',
+        'rpmrdef_batch_logs',
+        'rpmrdef_links',
+        'rpmrdef_ip_geo_cache',
     ];
 
     foreach ($table_suffixes as $suffix) {
@@ -29,11 +29,11 @@ $mrdef_cleanup_site = static function () use ($wpdb): void {
 
     // Remove plugin settings and transient records from this site's options table.
     $option_prefixes = [
-        'mrdef_',
-        '_transient_mrdef_',
-        '_transient_timeout_mrdef_',
-        '_site_transient_mrdef_',
-        '_site_transient_timeout_mrdef_',
+        'rpmrdef_',
+        '_transient_rpmrdef_',
+        '_transient_timeout_rpmrdef_',
+        '_site_transient_rpmrdef_',
+        '_site_transient_timeout_rpmrdef_',
     ];
 
     $conditions = [];
@@ -61,9 +61,9 @@ if (is_multisite()) {
 
     foreach ($site_ids as $site_id) {
         switch_to_blog((int) $site_id);
-        $mrdef_cleanup_site();
+        $rpmrdef_cleanup_site();
         restore_current_blog();
     }
 } else {
-    $mrdef_cleanup_site();
+    $rpmrdef_cleanup_site();
 }

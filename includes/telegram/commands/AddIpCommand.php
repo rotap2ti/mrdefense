@@ -21,9 +21,9 @@ class AddIpCommand extends UserCommand
         $message = $this->getMessage();
         $text = trim((string) $message->getText());
         if (preg_match('/^\/add_ip(?:@\w+)?\s+\S/i', $text)) {
-            \mrdef_telegram_handle_add_command((int) $message->getChat()->getId(), '/add_ip', $text);
+            \rpmrdef_telegram_handle_add_command((int) $message->getChat()->getId(), '/add_ip', $text);
         } else {
-            \mrdef_telegram_start_add_conversation($message, 'ip');
+            \rpmrdef_telegram_start_add_conversation($message, 'ip');
         }
 
         return Request::emptyResponse();

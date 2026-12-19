@@ -17,7 +17,7 @@ class XmlrpcCommand extends UserCommand
 
     public function execute(): ServerResponse
     {
-        $count = \mrdef_telegram_attack_count('xmlrpc');
+        $count = \rpmrdef_telegram_attack_count('xmlrpc');
         $text  = $count === null
             ? '⚠️ Não foi possível consultar os registros XML-RPC.'
             : '🌐 Tentativas de ataque XML-RPC registradas: <b>' . $count . '</b>';

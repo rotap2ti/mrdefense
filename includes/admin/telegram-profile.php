@@ -9,23 +9,23 @@ if (!defined('ABSPATH')) {
  *
  * @param WP_User $user User whose profile is being edited.
  */
-function mrdef_render_telegram_chat_id_profile_field($user): void
+function rpmrdef_render_telegram_chat_id_profile_field($user): void
 {
     if (!($user instanceof WP_User) || !current_user_can('edit_user', $user->ID)) {
         return;
     }
 
-    $chat_id = (string) get_user_meta($user->ID, 'mrdef_telegram_chat_id', true);
-    $error   = get_user_meta($user->ID, '_mrdef_telegram_chat_id_error', true);
+    $chat_id = (string) get_user_meta($user->ID, 'rpmrdef_telegram_chat_id', true);
+    $error   = get_user_meta($user->ID, '_rpmrdef_telegram_chat_id_error', true);
     if ($error) {
-        delete_user_meta($user->ID, '_mrdef_telegram_chat_id_error');
+        delete_user_meta($user->ID, '_rpmrdef_telegram_chat_id_error');
     }
     ?>
     <h2><?php echo esc_html__('Mr Defense — Telegram', 'mr-defense'); ?></h2>
     <table class="form-table" role="presentation">
         <tr>
             <th>
-                <label for="mrdef_telegram_chat_id"><?php echo esc_html__('Seu Chat ID do Telegram', 'mr-defense'); ?></label>
+                <label for="rpmrdef_telegram_chat_id"><?php echo esc_html__('Seu Chat ID do Telegram', 'mr-defense'); ?></label>
             </th>
             <td>
                 <?php if ($error) : ?>
@@ -33,8 +33,8 @@ function mrdef_render_telegram_chat_id_profile_field($user): void
                 <?php endif; ?>
                 <input
                     type="text"
-                    name="mrdef_telegram_chat_id"
-                    id="mrdef_telegram_chat_id"
+                    name="rpmrdef_telegram_chat_id"
+                    id="rpmrdef_telegram_chat_id"
                     value="<?php echo esc_attr($chat_id); ?>"
                     class="regular-text"
                     inputmode="numeric"
@@ -49,32 +49,32 @@ function mrdef_render_telegram_chat_id_profile_field($user): void
     </table>
     <?php
 }
-add_action('show_user_profile', 'mrdef_render_telegram_chat_id_profile_field');
-add_action('edit_user_profile', 'mrdef_render_telegram_chat_id_profile_field');
+add_action('show_user_profile', 'rpmrdef_render_telegram_chat_id_profile_field');
+add_action('edit_user_profile', 'rpmrdef_render_telegram_chat_id_profile_field');
 
 /** Save only the profile owner's chat ID (or a target profile the editor may edit). */
-function mrdef_save_telegram_chat_id_profile_field($user_id): void
+function rpmrdef_save_telegram_chat_id_profile_field($user_id): void
 {
     $user_id = absint($user_id);
-    if (!$user_id || !current_user_can('edit_user', $user_id) || !isset($_POST['mrdef_telegram_chat_id'])) {
+    if (!$user_id || !current_user_can('edit_user', $user_id) || !isset($_POST['rpmrdef_telegram_chat_id'])) {
         return;
     }
 
-    $raw = trim((string) wp_unslash($_POST['mrdef_telegram_chat_id']));
+    $raw = trim((string) wp_unslash($_POST['rpmrdef_telegram_chat_id']));
     if ($raw === '') {
-        delete_user_meta($user_id, 'mrdef_telegram_chat_id');
-        delete_user_meta($user_id, '_mrdef_telegram_chat_id_error');
+        delete_user_meta($user_id, 'rpmrdef_telegram_chat_id');
+        delete_user_meta($user_id, '_rpmrdef_telegram_chat_id_error');
         return;
     }
 
     // Telegram private and group chat IDs are integers; group IDs may be negative.
     if (strlen($raw) > 32 || !preg_match('/^-?[0-9]+$/', $raw)) {
-        update_user_meta($user_id, '_mrdef_telegram_chat_id_error', __('Chat ID inválido. Informe somente números (o sinal de menos é permitido).', 'mr-defense'));
+        update_user_meta($user_id, '_rpmrdef_telegram_chat_id_error', __('Chat ID inválido. Informe somente números (o sinal de menos é permitido).', 'mr-defense'));
         return;
     }
 
-    update_user_meta($user_id, 'mrdef_telegram_chat_id', $raw);
-    delete_user_meta($user_id, '_mrdef_telegram_chat_id_error');
+    update_user_meta($user_id, 'rpmrdef_telegram_chat_id', $raw);
+    delete_user_meta($user_id, '_rpmrdef_telegram_chat_id_error');
 }
-add_action('personal_options_update', 'mrdef_save_telegram_chat_id_profile_field');
-add_action('edit_user_profile_update', 'mrdef_save_telegram_chat_id_profile_field');
+add_action('personal_options_update', 'rpmrdef_save_telegram_chat_id_profile_field');
+add_action('edit_user_profile_update', 'rpmrdef_save_telegram_chat_id_profile_field');

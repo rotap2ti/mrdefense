@@ -2,7 +2,7 @@
 // includes/add_shortcodes.php  
 if (!defined('ABSPATH')) { exit; }
 
-add_shortcode('mrdef_help', function ($atts, $content = null) {
+add_shortcode('rpmrdef_help', function ($atts, $content = null) {
 
     $atts = shortcode_atts([
         'title' => 'Ajuda',
@@ -23,7 +23,7 @@ add_shortcode('mrdef_help', function ($atts, $content = null) {
 });
 
 /*
-add_shortcode('mrdef_help', function ($atts, $content = null) {
+add_shortcode('rpmrdef_help', function ($atts, $content = null) {
 
     $atts = shortcode_atts([
         'title' => 'Ajuda',

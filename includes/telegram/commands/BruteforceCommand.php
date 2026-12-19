@@ -17,7 +17,7 @@ class BruteforceCommand extends UserCommand
 
     public function execute(): ServerResponse
     {
-        $count = \mrdef_telegram_attack_count('bruteforce');
+        $count = \rpmrdef_telegram_attack_count('bruteforce');
         $text  = $count === null
             ? '⚠️ Não foi possível consultar os registros de força bruta.'
             : '🔐 Tentativas de força bruta registradas: <b>' . $count . '</b>';

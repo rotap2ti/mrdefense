@@ -2,7 +2,7 @@
 // pages/page_rxml.php
 if (!defined('ABSPATH')) { exit; }
 
-function mrdef_render_lxml() {
+function rpmrdef_render_lxml() {
 
     if (!current_user_can('manage_options')) {
         return;
@@ -10,7 +10,7 @@ function mrdef_render_lxml() {
 
     global $wpdb;
 
-    $table = $wpdb->prefix . MRDEF_CAP_XMLRPC;
+    $table = $wpdb->prefix . RPMRDEF_CAP_XMLRPC;
 
     /*
      * ---------------------------------------------------------
@@ -166,21 +166,21 @@ function mrdef_render_lxml() {
 
     wp_enqueue_style(
         'mrdef-admincss',
-        MRDEF_PLUGIN_URL . 'assets/css/admin.css',
+        RPMRDEF_PLUGIN_URL . 'assets/css/admin.css',
         [],
-        MRDEF_VERSION
+        RPMRDEF_VERSION
     );
 
     wp_enqueue_style(
         'mrdef-card',
-        MRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',
+        RPMRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',
         ['mrdef-admincss'],
-        MRDEF_VERSION
+        RPMRDEF_VERSION
     );
 
     wp_enqueue_style(
         'mrdef-bootstrap.min',
-        MRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',
+        RPMRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',
         [],
         '5.3.8',
         'all'
@@ -188,7 +188,7 @@ function mrdef_render_lxml() {
 
     wp_enqueue_style(
         'mrdef-dataTables.bootstrap5.min',
-        MRDEF_PLUGIN_URL . 'assets/css/externo_dataTables.bootstrap5.min.css',
+        RPMRDEF_PLUGIN_URL . 'assets/css/externo_dataTables.bootstrap5.min.css',
         [],
         '1.13.6',
         'all'
@@ -203,7 +203,7 @@ function mrdef_render_lxml() {
 
     wp_enqueue_script(
         'datatables-js',
-        MRDEF_PLUGIN_URL . 'assets/js/externo_jquery.dataTables.min.js',
+        RPMRDEF_PLUGIN_URL . 'assets/js/externo_jquery.dataTables.min.js',
         ['jquery'],
         null,
         true
@@ -211,7 +211,7 @@ function mrdef_render_lxml() {
 
     wp_enqueue_script(
         'datatables-bs-js',
-        MRDEF_PLUGIN_URL . 'assets/js/externo_dataTables.bootstrap5.min.js',
+        RPMRDEF_PLUGIN_URL . 'assets/js/externo_dataTables.bootstrap5.min.js',
         ['datatables-js'],
         null,
         true
@@ -219,7 +219,7 @@ function mrdef_render_lxml() {
 
     wp_enqueue_script(
         'apexcharts-js',
-        MRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js',
+        RPMRDEF_PLUGIN_URL . 'assets/js/externo_ApexCharts.js',
         [],
         null,
         true

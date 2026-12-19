@@ -17,7 +17,7 @@ class BatchCommand extends UserCommand
 
     public function execute(): ServerResponse
     {
-        $count = \mrdef_telegram_attack_count('batch');
+        $count = \rpmrdef_telegram_attack_count('batch');
         $text  = $count === null
             ? '⚠️ Não foi possível consultar os registros Batch REST/wp-admin.'
             : '📦 Batch REST e requisições não autenticadas ao wp-admin: <b>' . $count . '</b>';

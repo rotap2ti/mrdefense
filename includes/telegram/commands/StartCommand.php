@@ -22,7 +22,7 @@ class StartCommand extends UserCommand
 
         return Request::sendMessage([
             'chat_id'    => $message->getChat()->getId(),
-            'text'       => "👋 <b>Mr Defense Bot</b>\n\n" . \mrdef_telegram_help_text(),
+            'text'       => "👋 <b>Mr Defense Bot</b>\n\n" . \rpmrdef_telegram_help_text(),
             'parse_mode' => 'HTML',
         ]);
     }

@@ -70,7 +70,7 @@ class StatusCommand extends UserCommand
             ->setTime(0, 0, 0);
         $range_start = $current_month->modify('-2 months');
         $range_end   = $current_month->modify('+1 month');
-        $table       = $wpdb->prefix . \MRDEF_TABLE_LOGR;
+        $table       = $wpdb->prefix . \RPMRDEF_TABLE_LOGR;
 
         $sql = "
             SELECT

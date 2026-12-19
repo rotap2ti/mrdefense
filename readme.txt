@@ -31,7 +31,7 @@ O plugin foi projetado com foco em:
   - IP único (IPv4 / IPv6)
   - Intervalos (Range)
   - CIDR
-- Bloqueio imediato via `mrdef_die_blocked()`
+- Bloqueio imediato via `rpmrdef_die_blocked()`
 - Contador automático de negações (`cd - Count Deny`)
 
 ---
@@ -63,7 +63,7 @@ O plugin foi projetado com foco em:
 ---
 
 ### 🏠 Identificação de IP Residencial
-- Função dedicada `mrdef_is_residential($ip)`
+- Função dedicada `rpmrdef_is_residential($ip)`
 - Classificação baseada em:
   - ASN
   - ISP

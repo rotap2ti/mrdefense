@@ -2,13 +2,13 @@
 // includes/admin/dashboard.php
 if (!defined('ABSPATH')) { exit; }
 
-function mrdef_render_dashboard() {
+function rpmrdef_render_dashboard() {
         
     if (!current_user_can('manage_options')) { return; }
-    $days = (int)get_option('mrdef_dashboard_chart_days', 30);
-    $num_dashb = (int)get_option('mrdef_limit_log_dashboard', 10);
+    $days = (int)get_option('rpmrdef_dashboard_chart_days', 30);
+    $num_dashb = (int)get_option('rpmrdef_limit_log_dashboard', 10);
 
-    $data = mrdef_db_uniq_logs($num_dashb);
+    $data = rpmrdef_db_uniq_logs($num_dashb);
     
     $mes = (int) date('m');
     
@@ -97,7 +97,7 @@ function mrdef_render_dashboard() {
                                 <table class="table table-striped">
                                     <thead><tr><th>Qtde</th><th>URL</th></tr></thead>
                                     <tbody><?php
-                                    $logs_url = mrdef_db_get_logs_url($num_dashb);
+                                    $logs_url = rpmrdef_db_get_logs_url($num_dashb);
                                     foreach ($logs_url as $log): ?> 
                                         <tr>
                                             <td><?php echo esc_html($log['total']); ?></td>
@@ -124,7 +124,7 @@ function mrdef_render_dashboard() {
                             <table class="table table-striped">
                                 <thead><tr><th>Qtde</th><th>URL</th></tr></thead>
                                 <tbody><?php
-                                $logs_brw = mrdef_db_get_logs_brw($num_dashb);
+                                $logs_brw = rpmrdef_db_get_logs_brw($num_dashb);
                                 foreach ($logs_brw as $log): ?> 
                                     <tr>
                                         <td><?php echo esc_html($log['total']); ?></td>
@@ -161,7 +161,7 @@ function mrdef_render_dashboard() {
                                     <tbody>
                                     <?php
                                     $i = 0;
-                                    $logs_grl = mrdef_db_get_logs_url();
+                                    $logs_grl = rpmrdef_db_get_logs_url();
                                     foreach ($logs_grl as $logs): 
                                     if($i > $num_dashb + 5) continue; ?>
                                         <tr>

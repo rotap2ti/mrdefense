@@ -2,80 +2,80 @@
 // includes/admin/settings.php
 if (!defined('ABSPATH')) { exit; } 
 
-function mrdef_render_settings() {
+function rpmrdef_render_settings() {
     $save = null;
     if (!current_user_can('manage_options')) { return; }
 
-    wp_enqueue_style('mrdef-admincss',      MRDEF_PLUGIN_URL . 'assets/css/admin.css',                      [], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-card',          MRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',                 ['mrdef-admincss'], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-select',        MRDEF_PLUGIN_URL . 'assets/css/mrdef-select.css',               ['mrdef-admincss'], MRDEF_VERSION);
-    wp_enqueue_style('mrdef-bootstrap.min', MRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',      [], '5.3.8', 'all');    
+    wp_enqueue_style('mrdef-admincss',      RPMRDEF_PLUGIN_URL . 'assets/css/admin.css',                      [], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-card',          RPMRDEF_PLUGIN_URL . 'assets/css/mrdef-card.css',                 ['mrdef-admincss'], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-select',        RPMRDEF_PLUGIN_URL . 'assets/css/mrdef-select.css',               ['mrdef-admincss'], RPMRDEF_VERSION);
+    wp_enqueue_style('mrdef-bootstrap.min', RPMRDEF_PLUGIN_URL . 'assets/css/externo_bootstrap.min.css',      [], '5.3.8', 'all');    
 
-    wp_enqueue_script('apexcharts-js', MRDEF_PLUGIN_URL . 'assets/js/externo_bootstrap.bundle.min.js', [], null, true);
+    wp_enqueue_script('apexcharts-js', RPMRDEF_PLUGIN_URL . 'assets/js/externo_bootstrap.bundle.min.js', [], null, true);
     
-    $ip = mrdef_get_client_ip();
-    if (isset($_POST['mrdef_save_config'])) {
-        check_admin_referer('mrdef_settings_nonce');
-        $mrdef_bin = [
-            'mrdef_enabled',
-            'mrdef_enable_httponly',
-            'mrdef_abuseipdb_register_reputation',
-            'mrdef_allow_residential_only',
-            'mrdef_block_admin_ajax',
-            'mrdef_block_wp_admin',
-            'mrdef_enable_heuristics',
-            'mrdef_enable_useragent_filter',
-            'mrdef_reputation_enabled',
-            'mrdef_vpn_proxy_block_enabled',
-            'mrdef_webhook_enabled'
+    $ip = rpmrdef_get_client_ip();
+    if (isset($_POST['rpmrdef_save_config'])) {
+        check_admin_referer('rpmrdef_settings_nonce');
+        $rpmrdef_bin = [
+            'rpmrdef_enabled',
+            'rpmrdef_enable_httponly',
+            'rpmrdef_abuseipdb_register_reputation',
+            'rpmrdef_allow_residential_only',
+            'rpmrdef_block_admin_ajax',
+            'rpmrdef_block_wp_admin',
+            'rpmrdef_enable_heuristics',
+            'rpmrdef_enable_useragent_filter',
+            'rpmrdef_reputation_enabled',
+            'rpmrdef_vpn_proxy_block_enabled',
+            'rpmrdef_webhook_enabled'
         ];
-        foreach ($mrdef_bin as $bin) { 
+        foreach ($rpmrdef_bin as $bin) { 
             update_option( $bin, (!empty($_POST[$bin]) && $_POST[$bin] === 'on') ? 1 : 0, false );
         }
 
 
 
-$mrdef_val = [
-    'mrdef_telegram_chat_id',
-    'mrdef_telegram_token',
-    'mrdef_api_geo_tkn',
-    'mrdef_abuseipdb_token',
-    'mrdef_abuseipdb_min_reputation',
-    'mrdef_limit_user_agent_name',
-    'mrdef_block_mode_level',
-    'mrdef_heuristic_level',
-    'mrdef_register_log_level',
-    'mrdef_2fa_telegram_chat_id',
-    'mrdef_2fa_telegram_token',
+$rpmrdef_val = [
+    'rpmrdef_telegram_chat_id',
+    'rpmrdef_telegram_token',
+    'rpmrdef_api_geo_tkn',
+    'rpmrdef_abuseipdb_token',
+    'rpmrdef_abuseipdb_min_reputation',
+    'rpmrdef_limit_user_agent_name',
+    'rpmrdef_block_mode_level',
+    'rpmrdef_heuristic_level',
+    'rpmrdef_register_log_level',
+    'rpmrdef_2fa_telegram_chat_id',
+    'rpmrdef_2fa_telegram_token',
 ];
 
 
-        foreach ($mrdef_val as $opt) {
+        foreach ($rpmrdef_val as $opt) {
             if (isset($_POST[$opt])) {
                 update_option($opt, sanitize_text_field(wp_unslash($_POST[$opt])), false);
             }
         }
-        $trusted_proxy_raw = sanitize_textarea_field(wp_unslash($_POST['mrdef_trusted_proxy_ips'] ?? ''));
+        $trusted_proxy_raw = sanitize_textarea_field(wp_unslash($_POST['rpmrdef_trusted_proxy_ips'] ?? ''));
         $trusted_proxy_ips = preg_split('/[\r\n,]+/', $trusted_proxy_raw);
         $trusted_proxy_ips = array_values(array_unique(array_filter(array_map('trim', $trusted_proxy_ips), static fn($proxy_ip) => filter_var($proxy_ip, FILTER_VALIDATE_IP))));
-        update_option('mrdef_trusted_proxy_ips', $trusted_proxy_ips, false);
-        $telegram_chat_id = trim((string) get_option('mrdef_telegram_chat_id', ''));
-        $telegram_token = trim((string) get_option('mrdef_telegram_token', ''));
-        $verified_fingerprint = (string) get_option('mrdef_telegram_verified_fingerprint', '');
+        update_option('rpmrdef_trusted_proxy_ips', $trusted_proxy_ips, false);
+        $telegram_chat_id = trim((string) get_option('rpmrdef_telegram_chat_id', ''));
+        $telegram_token = trim((string) get_option('rpmrdef_telegram_token', ''));
+        $verified_fingerprint = (string) get_option('rpmrdef_telegram_verified_fingerprint', '');
         $telegram_verified = $telegram_chat_id !== '' && $telegram_token !== '' && $verified_fingerprint !== ''
-            && hash_equals($verified_fingerprint, mrdef_telegram_credentials_fingerprint($telegram_chat_id, $telegram_token));
-        $twofactor_ready = trim((string) get_option('mrdef_2fa_telegram_chat_id', '')) !== ''
-            && trim((string) get_option('mrdef_2fa_telegram_token', '')) !== '';
-        $auth_requested = !empty($_POST['mrdef_2fa_enabled']) && $_POST['mrdef_2fa_enabled'] === 'on';
-        update_option('mrdef_2fa_enabled', ($auth_requested && $telegram_verified && $twofactor_ready) ? 1 : 0, false);
+            && hash_equals($verified_fingerprint, rpmrdef_telegram_credentials_fingerprint($telegram_chat_id, $telegram_token));
+        $twofactor_ready = trim((string) get_option('rpmrdef_2fa_telegram_chat_id', '')) !== ''
+            && trim((string) get_option('rpmrdef_2fa_telegram_token', '')) !== '';
+        $auth_requested = !empty($_POST['rpmrdef_2fa_enabled']) && $_POST['rpmrdef_2fa_enabled'] === 'on';
+        update_option('rpmrdef_2fa_enabled', ($auth_requested && $telegram_verified && $twofactor_ready) ? 1 : 0, false);
         $save = true;
     }
-    if (isset($_POST['mrdef_add_my_ip'])) {
-        check_admin_referer('mrdef_settings_nonce');
-        mrdef_db_add_ip($ip, 'white', 'não', '0');
+    if (isset($_POST['rpmrdef_add_my_ip'])) {
+        check_admin_referer('rpmrdef_settings_nonce');
+        rpmrdef_db_add_ip($ip, 'white', 'não', '0');
         echo '<div class="updated"><p>Seu IP foi adicionado à Whitelist.</p></div>';
     }
-    if(mrdef_is_listed($ip, "white", "não")) {
+    if(rpmrdef_is_listed($ip, "white", "não")) {
         $isdisable = " disabled";
         $message = "IP já adicionado a Whitelist";
     } else {
@@ -90,12 +90,12 @@ $mrdef_val = [
         <p>Configurações avançadas, proteções e integrações.</p>
     </header>
     <?php
-    $csv_result = isset($_GET['mrdef_csv_result']) && is_scalar($_GET['mrdef_csv_result']) ? sanitize_key(wp_unslash($_GET['mrdef_csv_result'])) : '';
+    $csv_result = isset($_GET['rpmrdef_csv_result']) && is_scalar($_GET['rpmrdef_csv_result']) ? sanitize_key(wp_unslash($_GET['rpmrdef_csv_result'])) : '';
     if ($csv_result !== ''):
-        $csv_added = isset($_GET['mrdef_csv_added']) && is_scalar($_GET['mrdef_csv_added']) ? absint($_GET['mrdef_csv_added']) : 0;
-        $csv_updated = isset($_GET['mrdef_csv_updated']) && is_scalar($_GET['mrdef_csv_updated']) ? absint($_GET['mrdef_csv_updated']) : 0;
-        $csv_skipped = isset($_GET['mrdef_csv_skipped']) && is_scalar($_GET['mrdef_csv_skipped']) ? absint($_GET['mrdef_csv_skipped']) : 0;
-        $csv_line = isset($_GET['mrdef_csv_line']) && is_scalar($_GET['mrdef_csv_line']) ? absint($_GET['mrdef_csv_line']) : 0;
+        $csv_added = isset($_GET['rpmrdef_csv_added']) && is_scalar($_GET['rpmrdef_csv_added']) ? absint($_GET['rpmrdef_csv_added']) : 0;
+        $csv_updated = isset($_GET['rpmrdef_csv_updated']) && is_scalar($_GET['rpmrdef_csv_updated']) ? absint($_GET['rpmrdef_csv_updated']) : 0;
+        $csv_skipped = isset($_GET['rpmrdef_csv_skipped']) && is_scalar($_GET['rpmrdef_csv_skipped']) ? absint($_GET['rpmrdef_csv_skipped']) : 0;
+        $csv_line = isset($_GET['rpmrdef_csv_line']) && is_scalar($_GET['rpmrdef_csv_line']) ? absint($_GET['rpmrdef_csv_line']) : 0;
         $csv_messages = [
             'invalid_format' => 'Arquivo recusado. Envie um CSV codificado em UTF-16 LE com BOM.',
             'invalid_csv' => 'CSV inválido. O cabeçalho deve ser lista,valor e o delimitador deve ser vírgula.',
@@ -115,17 +115,17 @@ $mrdef_val = [
     <?php endif; ?>
 
     <form id="mrdefIpListsCsvExportForm" class="mrdef-csv-action-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-        <input type="hidden" name="action" value="mrdef_ip_lists_csv_export">
-        <?php wp_nonce_field('mrdef_ip_lists_csv_export'); ?>
+        <input type="hidden" name="action" value="rpmrdef_ip_lists_csv_export">
+        <?php wp_nonce_field('rpmrdef_ip_lists_csv_export'); ?>
     </form>
     <form id="mrdefIpListsCsvImportForm" class="mrdef-csv-action-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-        <input type="hidden" name="action" value="mrdef_ip_lists_csv_import">
-        <?php wp_nonce_field('mrdef_ip_lists_csv_import'); ?>
+        <input type="hidden" name="action" value="rpmrdef_ip_lists_csv_import">
+        <?php wp_nonce_field('rpmrdef_ip_lists_csv_import'); ?>
     </form>
 
     <form method="post">
-        <input type="hidden" name="action" value="mrdef_save_settings">
-        <?php wp_nonce_field('mrdef_settings_nonce'); ?>
+        <input type="hidden" name="action" value="rpmrdef_save_settings">
+        <?php wp_nonce_field('rpmrdef_settings_nonce'); ?>
 
         <?php if($save !== null) echo '<div class="row"> 
             <div class="col-lg-6 offset-lg-3 col-md-6 offset-md-3 col-sm-6 offset-sm-3 text-center">
@@ -139,24 +139,24 @@ $mrdef_val = [
                     <div class="card-body">
                         <div class="row"> <?php
                             // Lista única de toggles — compartilhada com o painel do bot do Telegram
-                            // (veja includes/telegram/panel.php -> mrdef_get_toggle_labels()).
-                            $labels = mrdef_get_toggle_labels();
+                            // (veja includes/telegram/panel.php -> rpmrdef_get_toggle_labels()).
+                            $labels = rpmrdef_get_toggle_labels();
                             
                             function disabled_blk_adm ($val) {
-                                if((($val == "mrdef_block_wp_admin") || ($val == "mrdef_enabled")) && (!mrdef_is_listed(mrdef_get_client_ip(), "white", "não"))) echo "disabled";
+                                if((($val == "rpmrdef_block_wp_admin") || ($val == "rpmrdef_enabled")) && (!rpmrdef_is_listed(rpmrdef_get_client_ip(), "white", "não"))) echo "disabled";
                             }
                             
                             $i = 0;
-                            $telegram_chat_id = trim((string) get_option('mrdef_telegram_chat_id', ''));
-                            $telegram_token = trim((string) get_option('mrdef_telegram_token', ''));
-                            $verified_fingerprint = (string) get_option('mrdef_telegram_verified_fingerprint', '');
+                            $telegram_chat_id = trim((string) get_option('rpmrdef_telegram_chat_id', ''));
+                            $telegram_token = trim((string) get_option('rpmrdef_telegram_token', ''));
+                            $verified_fingerprint = (string) get_option('rpmrdef_telegram_verified_fingerprint', '');
                             $telegram_verified = $telegram_chat_id !== '' && $telegram_token !== '' && $verified_fingerprint !== ''
-                                && hash_equals($verified_fingerprint, mrdef_telegram_credentials_fingerprint($telegram_chat_id, $telegram_token));
-                            $twofactor_ready = trim((string) get_option('mrdef_2fa_telegram_chat_id', '')) !== ''
-                                && trim((string) get_option('mrdef_2fa_telegram_token', '')) !== '';
+                                && hash_equals($verified_fingerprint, rpmrdef_telegram_credentials_fingerprint($telegram_chat_id, $telegram_token));
+                            $twofactor_ready = trim((string) get_option('rpmrdef_2fa_telegram_chat_id', '')) !== ''
+                                && trim((string) get_option('rpmrdef_2fa_telegram_token', '')) !== '';
                             foreach ($labels as $k => $v): ?> 
                                 <div class="form-check col-lg-3 col-md-4 col-sm-6">
-                                    <input class="form-check-input" type="checkbox" style="float: none;" name="<?php echo esc_attr($k); ?>" <?php checked(get_option($k, $k === 'mrdef_enabled' ? 0 : 1)); ?> id="<?php echo esc_attr('mrdef-toggle-' . $k); ?>" <?php disabled_blk_adm ($k); ?><?php if ($k === 'mrdef_2fa_enabled' && (!$telegram_verified || !$twofactor_ready)) echo ' disabled'; ?>>
+                                    <input class="form-check-input" type="checkbox" style="float: none;" name="<?php echo esc_attr($k); ?>" <?php checked(get_option($k, $k === 'rpmrdef_enabled' ? 0 : 1)); ?> id="<?php echo esc_attr('mrdef-toggle-' . $k); ?>" <?php disabled_blk_adm ($k); ?><?php if ($k === 'rpmrdef_2fa_enabled' && (!$telegram_verified || !$twofactor_ready)) echo ' disabled'; ?>>
                                     <label class="form-check-label" for="<?php echo esc_attr('mrdef-toggle-' . $k); ?>"><?php echo esc_html($v); ?></label>
                                 </div>
                             <?php $i++; endforeach; ?> 
@@ -183,7 +183,7 @@ $mrdef_val = [
                                 <input type="button" style="display: block;" class="btn btn-primary add-whitebtn" data-ip="<?php echo esc_attr($ip); ?>" <?php echo $isdisable; ?> value="<?php echo esc_html($message); ?>" />
                             </div>
                         </div>
-                        <?php wp_nonce_field('mrdef_add_my_ip_nonce', 'mrdef_add_my_ip_nonce'); ?>
+                        <?php wp_nonce_field('rpmrdef_add_my_ip_nonce', 'rpmrdef_add_my_ip_nonce'); ?>
                         <div class="mrdef-white-msg mt-2"></div>
                     </div>
                 </div>
@@ -195,39 +195,39 @@ $mrdef_val = [
                         <div class="row">
                             <div class="col-lg-6 col-md-6 col-sm-12">
                                 <label>Modo de Bloqueio</label>
-                                <select class="form-select w-100" name="mrdef_block_mode_level">
+                                <select class="form-select w-100" name="rpmrdef_block_mode_level">
                                     <option>Selecione</option>
-                                    <option value="soft" <?php selected(get_option('mrdef_block_mode_level', ''), 'soft'); ?>>Liberar todos os IPs</option>
-                                    <option value="midl" <?php selected(get_option('mrdef_block_mode_level', ''), 'midl'); ?>>Liberar IPs fora do AbuseIP</option>
-                                    <option value="hard" <?php selected(get_option('mrdef_block_mode_level', ''), 'hard'); ?>>Liberar somente WhiteList</option>
+                                    <option value="soft" <?php selected(get_option('rpmrdef_block_mode_level', ''), 'soft'); ?>>Liberar todos os IPs</option>
+                                    <option value="midl" <?php selected(get_option('rpmrdef_block_mode_level', ''), 'midl'); ?>>Liberar IPs fora do AbuseIP</option>
+                                    <option value="hard" <?php selected(get_option('rpmrdef_block_mode_level', ''), 'hard'); ?>>Liberar somente WhiteList</option>
                                 </select>
                             </div>
                             <div class="col-lg-6 col-md-6 col-sm-12">
                                 <label>Nível de Heurística</label>
-                                <select class="form-select w-100" name="mrdef_heuristic_level">
+                                <select class="form-select w-100" name="rpmrdef_heuristic_level">
                                     <option>Selecione</option>
-                                    <option value="easy" <?php selected(get_option('mrdef_heuristic_level', ''), 'easy'); ?>>Baixo</option>
-                                    <option value="midl" <?php selected(get_option('mrdef_heuristic_level', ''), 'midl'); ?>>Médio</option>
-                                    <option value="high" <?php selected(get_option('mrdef_heuristic_level', ''), 'high'); ?>>Alto</option>
+                                    <option value="easy" <?php selected(get_option('rpmrdef_heuristic_level', ''), 'easy'); ?>>Baixo</option>
+                                    <option value="midl" <?php selected(get_option('rpmrdef_heuristic_level', ''), 'midl'); ?>>Médio</option>
+                                    <option value="high" <?php selected(get_option('rpmrdef_heuristic_level', ''), 'high'); ?>>Alto</option>
                                 </select>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-lg-6 col-md-6 col-sm-6">
                                     <label>Tamanho User Agente </label>
-                                    <input type="number" name="mrdef_limit_user_agent_name" class="form-control" id="quantity" min="0" max="100" value="<?php echo get_option('mrdef_limit_user_agent_name', ''); ?>">
+                                    <input type="number" name="rpmrdef_limit_user_agent_name" class="form-control" id="quantity" min="0" max="100" value="<?php echo get_option('rpmrdef_limit_user_agent_name', ''); ?>">
                             </div>
                             <div class="col-lg-6 col-md-6 col-sm-12">
                                 <label>Tipo de Log</label>
-                                <select class="form-select w-100" name="mrdef_register_log_level">
+                                <select class="form-select w-100" name="rpmrdef_register_log_level">
                                     <option>Selecione</option>
-                                    <option value="basic" <?php selected(get_option('mrdef_register_log_level', ''), 'basic'); ?>>Básico</option>
-                                    <option value="detailed" <?php selected(get_option('mrdef_register_log_level', ''), 'detailed'); ?>>Detalhado</option>
-                                    <option value="full" <?php selected(get_option('mrdef_register_log_level', ''), 'full'); ?>>Completo</option>
+                                    <option value="basic" <?php selected(get_option('rpmrdef_register_log_level', ''), 'basic'); ?>>Básico</option>
+                                    <option value="detailed" <?php selected(get_option('rpmrdef_register_log_level', ''), 'detailed'); ?>>Detalhado</option>
+                                    <option value="full" <?php selected(get_option('rpmrdef_register_log_level', ''), 'full'); ?>>Completo</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="mt-3"><label for="mrdef_trusted_proxy_ips">IPs de proxies confiáveis</label><textarea class="form-control" rows="3" id="mrdef_trusted_proxy_ips" name="mrdef_trusted_proxy_ips" placeholder="Um IP por linha"><?php echo esc_textarea(implode("\n", (array) get_option('mrdef_trusted_proxy_ips', []))); ?></textarea><small>Informe aqui os IPs dos proxies à frente do WordPress para aceitar os cabeçalhos que carregam o IP real do visitante. Deixe vazio se o servidor recebe conexões diretamente.</small></div>
+                        <div class="mt-3"><label for="rpmrdef_trusted_proxy_ips">IPs de proxies confiáveis</label><textarea class="form-control" rows="3" id="rpmrdef_trusted_proxy_ips" name="rpmrdef_trusted_proxy_ips" placeholder="Um IP por linha"><?php echo esc_textarea(implode("\n", (array) get_option('rpmrdef_trusted_proxy_ips', []))); ?></textarea><small>Informe aqui os IPs dos proxies à frente do WordPress para aceitar os cabeçalhos que carregam o IP real do visitante. Deixe vazio se o servidor recebe conexões diretamente.</small></div>
                     </div>
                 </div>
                 <!-- Avançado -->
@@ -239,7 +239,7 @@ $mrdef_val = [
                         <div class="mrdef-ip-lists-csv-actions">
                             <button type="submit" form="mrdefIpListsCsvExportForm" class="btn btn-outline-primary">Exportar CSV UTF-16 LE</button>
                             <label for="mrdefIpListsCsvFile">Arquivo CSV</label>
-                            <input id="mrdefIpListsCsvFile" type="file" form="mrdefIpListsCsvImportForm" name="mrdef_ip_lists_csv_file" accept=".csv,text/csv" required>
+                            <input id="mrdefIpListsCsvFile" type="file" form="mrdefIpListsCsvImportForm" name="rpmrdef_ip_lists_csv_file" accept=".csv,text/csv" required>
                             <button type="submit" form="mrdefIpListsCsvImportForm" class="btn btn-primary">Importar CSV</button>
                         </div>
                     </div>
@@ -277,21 +277,21 @@ $mrdef_val = [
                                     <div class="card-body">
                                         <div class="mb-3">
                                             <label>ID Telegram</label>
-                                            <input type="text" class="form-control tchat_id_value" name="mrdef_telegram_chat_id" value="<?php echo esc_attr(get_option('mrdef_telegram_chat_id', '')); ?>">
+                                            <input type="text" class="form-control tchat_id_value" name="rpmrdef_telegram_chat_id" value="<?php echo esc_attr(get_option('rpmrdef_telegram_chat_id', '')); ?>">
                                         </div>
                                         <div class="mb-3">
                                             <label>Token</label>
-                                            <input type="text" class="form-control ttoken_value" name="mrdef_telegram_token" value="<?php echo esc_attr(get_option('mrdef_telegram_token', '')); ?>">
+                                            <input type="text" class="form-control ttoken_value" name="rpmrdef_telegram_token" value="<?php echo esc_attr(get_option('rpmrdef_telegram_token', '')); ?>">
                                         </div>
                                         <div class="mb-3">
                                             <label>&nbsp;</label>
                                             <button type="button" class="form-control btn btn-outline-primary send-telegram" data-verified="<?php echo $telegram_verified ? '1' : '0'; ?>">TESTE DE ENVIO DE MENSAGEM</button>
-                                            <?php wp_nonce_field('mrdef_test_telegram', 'mrdef_test_telegram_nonce'); ?>
+                                            <?php wp_nonce_field('rpmrdef_test_telegram', 'rpmrdef_test_telegram_nonce'); ?>
                                         </div>
                                         <div class="mb-3">
                                             <label>&nbsp;</label>
                                             <button type="button" class="form-control btn btn-outline-dark register-webhook">🔗 ATIVAR BOT (REGISTRAR WEBHOOK)</button>
-                                            <small class="text-muted d-block mt-1">Endpoint: <code><?php echo esc_html(function_exists('mrdef_telegram_webhook_url') ? mrdef_telegram_webhook_url() : ''); ?></code></small>
+                                            <small class="text-muted d-block mt-1">Endpoint: <code><?php echo esc_html(function_exists('rpmrdef_telegram_webhook_url') ? rpmrdef_telegram_webhook_url() : ''); ?></code></small>
                                         </div>
                                     </div>
                                 </div>
@@ -311,11 +311,11 @@ $mrdef_val = [
             <p class="text-muted">A autenticação em duas etapas é controlada pelo item “Ativar Autenticação” em Proteções. Ela só pode ser ativada após validar o bot da aba Telegram e preencher os dois campos desta aba.</p>
             <div class="mb-3">
                 <label>ID Telegram</label>
-                <input type="text" class="form-control tfa_chat_id_value" name="mrdef_2fa_telegram_chat_id" value="<?php echo esc_attr(get_option('mrdef_2fa_telegram_chat_id', '')); ?>">
+                <input type="text" class="form-control tfa_chat_id_value" name="rpmrdef_2fa_telegram_chat_id" value="<?php echo esc_attr(get_option('rpmrdef_2fa_telegram_chat_id', '')); ?>">
             </div>
             <div class="mb-3">
                 <label>Token</label>
-                <input type="text" class="form-control tfa_token_value" name="mrdef_2fa_telegram_token" value="<?php echo esc_attr(get_option('mrdef_2fa_telegram_token', '')); ?>">
+                <input type="text" class="form-control tfa_token_value" name="rpmrdef_2fa_telegram_token" value="<?php echo esc_attr(get_option('rpmrdef_2fa_telegram_token', '')); ?>">
             </div>
         </div>
     </div>
@@ -332,7 +332,7 @@ $mrdef_val = [
                                     <div class="card-body">
                                             <div class="mb-3">
                                                 <label>Geo IP Token</label>
-                                                <input type="text" class="form-control ipgeo_value" name="mrdef_api_geo_tkn" value="<?php echo get_option('mrdef_api_geo_tkn', ''); ?>">
+                                                <input type="text" class="form-control ipgeo_value" name="rpmrdef_api_geo_tkn" value="<?php echo get_option('rpmrdef_api_geo_tkn', ''); ?>">
                                             </div>
                                             <div class="mb-3">
                                                 <label>&nbsp;</label>
@@ -352,20 +352,20 @@ $mrdef_val = [
                                 <!-- Reputação -->
                                 <div class="card">
                                     <div class="card-body">
-                                        <?php if(get_option("mrdef_reputation_enabled", '') === 0) $reput_disabled = " disabled"; else $reput_disabled = ""; ?>
+                                        <?php if(get_option("rpmrdef_reputation_enabled", '') === 0) $reput_disabled = " disabled"; else $reput_disabled = ""; ?>
                                         <div class="mb-3">
                                             <label>Abuse API Token</label>
-                                            <input type="text" name="mrdef_abuseipdb_token" class="form-control abuseipdb_value" value="<?php echo get_option('mrdef_abuseipdb_token', ''); ?>"<?php echo $reput_disabled; ?>>
+                                            <input type="text" name="rpmrdef_abuseipdb_token" class="form-control abuseipdb_value" value="<?php echo get_option('rpmrdef_abuseipdb_token', ''); ?>"<?php echo $reput_disabled; ?>>
                                         </div>
                                         <div class="row mb-3 align-items-end">
                                             <div class="mb-3 col-6">
                                                 <label for="quantity" class="form-label">Limite</label>
-                                                <input type="number" name="mrdef_abuseipdb_min_reputation" class="form-control" id="quantity" min="0" max="100" value="<?php echo get_option('mrdef_abuseipdb_min_reputation', ''); ?>"<?php echo $reput_disabled; ?>>
+                                                <input type="number" name="rpmrdef_abuseipdb_min_reputation" class="form-control" id="quantity" min="0" max="100" value="<?php echo get_option('rpmrdef_abuseipdb_min_reputation', ''); ?>"<?php echo $reput_disabled; ?>>
                                             </div>
                                         
                                             <div class="mb-3 col-6 d-flex align-items-end">
                                                 <div class="form-check">
-                                                    <input type="checkbox" name="mrdef_abuseipdb_register_reputation" class="form-check-input" id="flexCheck_reg_reput" <?php if((int)get_option("mrdef_abuseipdb_register_reputation", '') === 1) echo "checked"; ?><?php echo $reput_disabled; ?>>
+                                                    <input type="checkbox" name="rpmrdef_abuseipdb_register_reputation" class="form-check-input" id="flexCheck_reg_reput" <?php if((int)get_option("rpmrdef_abuseipdb_register_reputation", '') === 1) echo "checked"; ?><?php echo $reput_disabled; ?>>
                                                     <label class="form-check-label" for="flexCheck_reg_reput">Registrar IPs?</label>
                                                 </div>
                                             </div>
@@ -395,7 +395,7 @@ $mrdef_val = [
         <br>
         <div class="row">
             <div class="col-lg-6 offset-lg-3 col-md-6 offset-md-3 col-sm-6 offset-sm-3 text-center">
-                <button name="mrdef_save_config" class="btn btn-success btn-lg">💾 Salvar Configurações</button>
+                <button name="rpmrdef_save_config" class="btn btn-success btn-lg">💾 Salvar Configurações</button>
             </div>
         </div>
     </form>
@@ -410,7 +410,7 @@ jQuery(document).ready(function ($) {
         const val = $('.ipgeo_value').val();
         btn.prop('disabled', true).text('Consultando...');
         $.post(ajaxurl, {
-            action: 'mrdef_test_ipgeo',
+            action: 'rpmrdef_test_ipgeo',
             token: val
         })
         .done(function (response) {
@@ -440,10 +440,10 @@ jQuery(document).ready(function ($) {
         const tch = $(".tchat_id_value").val();
         const tto = $(".ttoken_value").val();
         $.post(ajaxurl, {
-            action: 'mrdef_test_telegram',
+            action: 'rpmrdef_test_telegram',
             chd: tch,
             api: tto,
-            nonce: $('#mrdef_test_telegram_nonce').val()
+            nonce: $('#rpmrdef_test_telegram_nonce').val()
         }) 
         .done(function (response) {
             if (response.success) {
@@ -464,7 +464,7 @@ jQuery(document).ready(function ($) {
         });
     });
     function updateAuthenticationAvailability() {
-        const authToggle = $('#mrdef-toggle-mrdef_2fa_enabled');
+        const authToggle = $('#mrdef-toggle-rpmrdef_2fa_enabled');
         const verified = $('.send-telegram').data('verified') === '1' || $('.send-telegram').data('verified') === 1;
         const twoFactorFieldsFilled = $('.tfa_chat_id_value').val().trim() !== '' && $('.tfa_token_value').val().trim() !== '';
         const canEnable = verified && twoFactorFieldsFilled;
@@ -482,7 +482,7 @@ jQuery(document).ready(function ($) {
         const btn = $(this);
         btn.prop('disabled', true).text('Registrando...');
         $.post(ajaxurl, {
-            action: 'mrdef_register_webhook',
+            action: 'rpmrdef_register_webhook',
             _wpnonce: $('input[name="_wpnonce"]').val()
         })
         .done(function (response) {
@@ -505,7 +505,7 @@ jQuery(document).ready(function ($) {
         const val = $(".abuseipdb_value").val();
         btn.prop('disabled', true).text('Enviando...');
         $.post(ajaxurl, {
-            action: 'mrdef_test_abuseip',
+            action: 'rpmrdef_test_abuseip',
             token: val
         }) 
         .done(function (response) {
@@ -531,7 +531,7 @@ jQuery(function ($) {
         e.preventDefault();
         const btn   = $(this);
         const ip    = btn.data('ip');
-        const nonce = $('input[name="mrdef_add_my_ip_nonce"]').val();
+        const nonce = $('input[name="rpmrdef_add_my_ip_nonce"]').val();
         const msg   = $('.mrdef-white-msg');
         if (!ip) {
             msg.html('<div class="alert alert-warning">IP inválido.</div>');
@@ -544,7 +544,7 @@ jQuery(function ($) {
             method: 'POST',
             dataType: 'json',
             data: {
-                action: 'mrdef_add_my_ip_ajax',
+                action: 'rpmrdef_add_my_ip_ajax',
                 ip: ip,
                 nonce: nonce
             }
