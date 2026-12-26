@@ -267,10 +267,6 @@ function rpmrdef_render_lxml() {
                                     Data/Hora
                                 </th>
 
-                                <th class="col-method">
-                                    Método XML-RPC
-                                </th>
-
                                 <th class="col-url">
                                     URL
                                 </th>
@@ -323,26 +319,6 @@ function rpmrdef_render_lxml() {
                                         $log['created_at']
                                     );
                                     ?>
-                                </td>
-
-                                <td>
-
-                                    <?php
-                                    if (
-                                        $log['xmlrpc_method'] !== ''
-                                    ) {
-                                        echo '<strong>';
-                                        echo esc_html(
-                                            $log['xmlrpc_method']
-                                        );
-                                        echo '</strong>';
-                                    } else {
-                                        echo '<span class="text-muted">';
-                                        echo 'Não identificado';
-                                        echo '</span>';
-                                    }
-                                    ?>
-
                                 </td>
 
                                 <td class="text-break">
@@ -620,6 +596,7 @@ function rpmrdef_render_lxml() {
 
                 var postData =
                     $(this).attr('data-post');
+                var xmlrpcMethod = '';
 
                 try {
 
@@ -643,6 +620,12 @@ function rpmrdef_render_lxml() {
                      */
 
                 }
+
+                var methodMatch = postData.match(/<methodName>\s*(.*?)\s*<\/methodName>/is);
+                if (methodMatch) {
+                    xmlrpcMethod = methodMatch[1].replace(/<[^>]*>/g, '').trim();
+                }
+                postData = 'Método XML-RPC: ' + (xmlrpcMethod || 'Não identificado') + '\n\n' + postData;
 
 
                 $('#mrdefXmlrpcContent')

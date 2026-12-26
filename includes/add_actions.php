@@ -10,10 +10,10 @@ add_action('admin_menu', function () {
     add_submenu_page($slug, 'Dashboard',                        'Dashboard',                        $cap, $slug,                    'rpmrdef_render_dashboard');
     add_submenu_page($slug, 'Controle de Acesso',               'Controle de Acesso',               $cap, 'mrdef-access-control',   'rpmrdef_render_access_control');
     add_submenu_page($slug, 'Logs',                              'Logs',                             $cap, 'mrdef-log-group',        'rpmrdef_render_logs_hub');
-    // Configurações é adicionada ao final do menu abaixo.
+    // Configurações é posicionada depois de Suporte no ajuste final do menu.
     add_submenu_page($slug, 'Mensagens',                         'Mensagens',                         $cap, 'mrdef-messages',         'rpmrdef_render_messages');
     add_submenu_page($slug, 'Páginas de bloqueio',               'Páginas de bloqueio',               $cap, 'mrdef-block-pages',      'rpmrdef_render_block_pages_admin');
-    add_submenu_page($slug, 'Configurações',                    'Configurações',                    $cap, 'mrdef-settings',         'rpmrdef_render_settings');
+    add_submenu_page($slug, 'IPs do .htaccess',                   'IPs do .htaccess',                  $cap, 'mrdef-htaccess-ips',      'rpmrdef_render_htaccess_ips');
 
     // Registra os relatórios como páginas administrativas sem exibi-los no menu.
     add_submenu_page($slug, 'Detalhes e Monitoramento', 'Detalhes e Monitoramento', $cap, 'mrdef-logs', 'rpmrdef_render_logs');
@@ -29,8 +29,40 @@ add_action('admin_menu', function () {
         }
     }
     unset($submenu_item);
-    
+
+    // Suporte é registrado em outro callback de admin_menu. O callback final
+    // abaixo ajusta a ordem depois que todos os itens estiverem registrados.
+    add_submenu_page(
+        $slug,
+        'Configurações',
+        'Configurações',
+        $cap,
+        'mrdef-settings',
+        'rpmrdef_render_settings'
+    );
 });
+
+add_action('admin_menu', function () {
+    global $submenu;
+    $slug = 'mr-defense';
+    if (empty($submenu[$slug]) || !is_array($submenu[$slug])) {
+        return;
+    }
+    $items = $submenu[$slug];
+    $by_slug = [];
+    foreach ($items as $item) {
+        $by_slug[$item[2]] = $item;
+    }
+    $ordered_slugs = ['mr-defense', 'mrdef-access-control', 'mrdef-log-group', 'mrdef-messages', 'mrdef-block-pages', 'mrdef-htaccess-ips', 'mrdef-support', 'mrdef-settings'];
+    $ordered = [];
+    foreach ($ordered_slugs as $item_slug) {
+        if (isset($by_slug[$item_slug])) {
+            $ordered[] = $by_slug[$item_slug];
+            unset($by_slug[$item_slug]);
+        }
+    }
+    $submenu[$slug] = array_merge($ordered, array_values($by_slug));
+}, 99);
 
 /**
  * Administração / AJAX.

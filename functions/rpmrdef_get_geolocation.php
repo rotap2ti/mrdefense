@@ -19,6 +19,6 @@ function rpmrdef_get_geolocation($ip) {
     ]);
 
     $response = curl_exec($cURL);
-    curl_close($cURL);
+    // curl_close($cURL);
     return json_decode($response, true) ?? '{}';
 }

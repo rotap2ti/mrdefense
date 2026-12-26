@@ -45,7 +45,7 @@ function rpmrdef_is_listed($ip, $listed, $isblock) {
         // Check only range-like entries after the indexed exact-IP lookup.
         $rows = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT ip FROM {$table} WHERE list = %s AND isblock = %s AND (range = '1' OR ip LIKE %s OR ip LIKE %s)",
+                "SELECT ip FROM {$table} WHERE list = %s AND isblock = %s AND (`range` = '1' OR ip LIKE %s OR ip LIKE %s)",
                 $listed,
                 $isblock,
                 '%/%',
