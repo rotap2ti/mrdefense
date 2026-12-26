@@ -89,11 +89,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
         'mrdef-admincss',
         RPMRDEF_PLUGIN_URL . 'assets/css/admin.css',
         [],
-<<<<<<< HEAD
-        (is_file(MRDEF_PLUGIN_DIR . 'assets/css/admin.css') ? (string) filemtime(MRDEF_PLUGIN_DIR . 'assets/css/admin.css') : MRDEF_VERSION)
-=======
         RPMRDEF_VERSION
->>>>>>> 93ca8b4 (Ajuste de js)
     );
 
     wp_enqueue_style(
