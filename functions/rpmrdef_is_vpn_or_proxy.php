@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) { exit; }
 
 function rpmrdef_is_vpn_or_proxy(string $ip): bool {
     if (
-        !filter_var(
+        !\Longman\IPTools\Ip::isValid($ip) || !filter_var(
             $ip,
             FILTER_VALIDATE_IP,
             FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE

@@ -1,74 +1,122 @@
 # Mr Defense
 
-Plugin WordPress para controle de acesso, listas de IP, mitigação de tentativas de login, registro de eventos e operação por bot do Telegram.
+Plugin de segurança para WordPress com regras de controle de acesso, proteções para o login e endpoints administrativos, registro de atividade e integração operacional com Telegram.
+
+## Visão geral
+
+O plugin combina listas explícitas com verificações opcionais. A proteção geral vem desativada após a ativação; configure a whitelist antes de habilitar bloqueios para manter acesso administrativo.
+
+- **Controle de acesso:** whitelist e blacklist de endereços IPv4/IPv6, ranges, CIDRs e links/domínios/caminhos.
+- **Proteções:** bloqueio de IPs listados, heurísticas de requisição, reputação AbuseIPDB, VPN/proxy, acesso residencial, wp-admin e admin-ajax, além de ajustes de sessão no login.
+- **Login:** restrição geográfica ao Brasil, CAPTCHA após a primeira falha e bloqueio do IP após três falhas em até 15 minutos. IPs da whitelist são excluídos do bloqueio por falhas.
+- **Autenticação em duas etapas:** envio de código de uso temporário pelo Telegram, configurado separadamente dos alertas.
+- **Monitoramento:** dashboard, logs de acesso, falhas de login, XML-RPC, requisições Batch REST e requisições não autenticadas ao wp-admin.
+- **Operação:** alertas, comandos e painel de controles no Telegram; páginas HTML personalizáveis para respostas HTTP; exportação e importação CSV das listas.
 
 ## Requisitos
 
-- WordPress 6.9 ou superior.
+- WordPress 6.9 ou superior (versão indicada nos metadados atuais do plugin).
 - PHP 8.0 ou superior.
-- Extensões PHP GD, mbstring e fileinfo para geração do CAPTCHA.
-- Chave da API ipgeolocation.io para consulta de país e provedor.
-- Composer para instalar a dependência Gregwar Captcha.
+- Extensões PHP GD, mbstring e fileinfo para a dependência de CAPTCHA.
+- Composer para instalar `gregwar/captcha`.
+- Credenciais das APIs ipgeolocation.io e AbuseIPDB para os recursos correspondentes. A verificação de VPN/proxy também consulta o serviço ProxyCheck.
 
-## Instalação
+## Instalação e configuração inicial
 
-1. Instale o plugin na pasta `wp-content/plugins/mrdefense` e ative-o no WordPress.
-2. Na pasta do plugin, execute `composer install` para instalar `gregwar/captcha` e gerar `vendor/autoload.php`.
-3. Em **Mr Defense → Configurações**, informe a chave da API de geolocalização e confira as opções de proteção.
-4. Adicione à whitelist pelo menos um endereço de administração confiável antes de ativar regras de bloqueio mais restritivas.
+1. Coloque o plugin em `wp-content/plugins/mrdefense` e ative **Mr Defense**.
+2. Abra o terminal dentro da pasta `wp-content/plugins` e instale via git "git clone rotap2ti/mrdefense"
+3. Na pasta `wp-content/plugins`, execute `composer install` para instalar as dependências e criar `vendor/autoload.php`.
+4. Abra **Mr Defense → Configurações**, cadastre um IP administrativo confiável na whitelist e configure as integrações que pretende usar.
+5. Teste as credenciais pelos botões de teste disponíveis e só então ative as proteções necessárias.
+6. Se o site estiver atrás de proxy reverso, cadastre os IPs dos proxies confiáveis em **Avançado**.
 
-O plugin cria e atualiza as tabelas necessárias durante a ativação e atualização. O CAPTCHA aparece somente na tela `wp-login.php` depois da primeira falha de autenticação. A terceira falha em até 15 minutos bloqueia o IP. O bloqueio permanece na blacklist até que um administrador o remova. Erros no código 2FA também participam da contagem por IP.
+As tabelas são criadas/atualizadas na ativação e em atualizações do plugin. O CAPTCHA usa a dependência Composer; sem ela, o login informa que a verificação não está instalada. O plugin também migra opções e tabelas com prefixo legado `mrdef_` para `rpmrdef_` quando a nova estrutura ainda não existe.
 
-## Acesso ao login e endereços IP
+## Administração
 
-O `wp-login.php` aceita endereços que estejam na whitelist ou cuja localização retorne `country_code2` igual a `BR`. A consulta procura primeiro no cache do banco de dados e, quando não encontra um resultado recente, consulta a API ipgeolocation.io. O cache é atualizado e consultado novamente por até 15 minutos.
+Todas as páginas administrativas exigem a capacidade `manage_options`.
 
-O país não pode ser confirmado se a API não responder ou se a chave estiver inválida. Nesse caso, o acesso é negado, exceto para endereços na whitelist. Configure a chave em **Mr Defense → Configurações**.
+| Página | O que oferece |
+| --- | --- |
+| **Dashboard** | Indicadores, gráficos, páginas e navegadores mais frequentes e atividade recente. |
+| **Controle de Acesso** | Cadastro e remoção de IPs, ranges, CIDRs e links em listas permitidas e bloqueadas. |
+| **Logs** | Acesso aos relatórios de monitoramento, força bruta, Batch REST/wp-admin e XML-RPC. |
+| **Mensagens** | Textos independentes por tipo de evento para alertas Telegram e páginas web de bloqueio. |
+| **Páginas de bloqueio** | Prévia, edição, exclusão e restauração de modelos HTML de erro HTTP. |
+| **IPs do .htaccess** | Compara IPs registrados pelo plugin com diretivas `deny from` e permite acrescentar os selecionados ao `.htaccess`. |
+| **Suporte** | Ajuda contextual sobre telas, proteções, relatórios e comandos. |
+| **Configurações** | Proteções, whitelist rápida, opções avançadas, integrações e operações CSV. |
 
-O reconhecimento de IP individual, faixa e CIDR aceita, por exemplo:
+### Listas de acesso
 
-- IP individual: `192.0.2.10`
-- Faixa: `192.0.2.10-192.0.2.30`
-- CIDR IPv4: `192.0.2.0/24`
-- CIDR IPv6: `2001:db8::/32`
+Exemplos de valores aceitos:
 
-Se o WordPress estiver atrás de um proxy reverso, cadastre os endereços dos proxies confiáveis em **Configurações → Avançado**. Cabeçalhos encaminhados são considerados somente quando a conexão vem de um proxy cadastrado. Deixe o campo vazio se o servidor recebe conexões diretamente.
+```text
+192.0.2.10
+192.0.2.10-192.0.2.30
+192.0.2.0/24
+2001:db8::/32
+```
 
-## Menu Mensagens
+A ordem de decisão central é whitelist, blacklist e depois as regras configuradas. Também é possível permitir ou bloquear links/domínios e caminhos. Os formulários de consulta de range/CIDR dependem do serviço externo e da conectividade; confira os resultados antes de gravar.
 
-Em **Mr Defense → Mensagens**, cada tipo de evento possui duas mensagens independentes: uma enviada ao Telegram e outra mostrada na página de bloqueio. Os tipos são IP na blacklist, página bloqueada, reputação, VPN ou proxy, IP não residencial, heurística, limite de requisições, falha de login, falha 2FA, restrição geográfica e outros bloqueios.
+### CSV
 
-Campos específicos vazios usam a mensagem geral. A mensagem web geral é usada quando o tipo não tem uma mensagem web própria.
+Na página de configurações é possível importar e exportar IPs e links. O formato aceito é CSV UTF-16 LE com BOM, delimitado por vírgulas e cabeçalho `lista,valor`. Os nomes da coluna `lista` são `blacklist`, `whitelist`, `links_liberados` e `links_proibidos`. O tamanho máximo de importação é 8 MB. A importação atualiza entradas existentes e ignora duplicadas; não apaga valores que não estejam no arquivo.
 
-### Template do Telegram
+## Login, IP e proxy
 
-A caixa **Mensagem de alerta do Telegram** é o template que envolve a mensagem específica do evento. Placeholders disponíveis:
+Quando a proteção geral está ativa, o `wp-login.php` permite IPs da whitelist ou IPs cuja geolocalização confirme o código de país `BR`. IPs na blacklist são bloqueados. A consulta de geolocalização usa cache local e a API ipgeolocation.io; se não for possível confirmar o país, o acesso ao login é negado, exceto para a whitelist.
 
-- `{message}` — mensagem configurada para aquele tipo de evento.
-- `{type}` — nome do tipo de evento.
-- `{ip}` — endereço IP associado ao evento.
-- `{reason}` — motivo do bloqueio.
-- `{url}` — endereço requisitado.
-- `{date}` — data e hora do evento.
+Depois da primeira falha de autenticação, o formulário de login exige CAPTCHA. Três falhas dentro da janela de 15 minutos colocam o IP na blacklist; um login bem-sucedido limpa a contagem temporária. As falhas são registradas mesmo quando a proteção geral está desligada, mas o bloqueio automático só ocorre com a proteção ativa.
 
-Os campos específicos também aceitam `{ip}`, `{reason}`, `{url}`, `{date}` e `{type}`. Templates anteriores sem `{message}` continuam funcionando; o plugin acrescenta a mensagem específica ao final do texto.
+O IP encaminhado por cabeçalhos de proxy só deve ser confiado quando a conexão vem de um endereço cadastrado em **Configurações → Avançado → IPs de proxies confiáveis**. Sem proxies, deixe o campo vazio.
+
+## Proteções e integrações
+
+As opções individuais ficam em **Configurações → Proteções**. Entre elas estão proteção geral, 2FA, alertas Telegram, heurísticas, VPN/proxy, reputação, proteção de sessão/cookies, wp-admin, admin-ajax e acesso residencial. Integrações externas podem exigir chave e disponibilidade do provedor.
+
+As opções avançadas incluem nível de heurística (baixo, médio, alto), modo de bloqueio, limite de User-Agent e nível de detalhe dos logs. O nível de heurística altera a sensibilidade das regras. O modo `hard` encerra requisições não relacionadas ao login que não tenham sido liberadas antes; as opções `soft` e `midl` não adicionam um bloqueio equivalente no fluxo atual. O limite de User-Agent é aplicado a requisições que não sejam de login: agentes menores que o valor configurado são bloqueados. O nível de detalhe dos logs aparece na interface, mas atualmente não muda o conteúdo registrado.
+
+### Autenticação 2FA
+
+Configure primeiro o bot principal do Telegram e valide as credenciais. Depois, preencha o Chat ID e o token próprios da aba **2FA** e habilite **Ativar Autenticação**. O código chega pelo bot de 2FA e é solicitado depois que usuário e senha são aceitos. A disponibilidade do controle depende da validação das credenciais do bot principal e do preenchimento dos dados de 2FA.
 
 ## Telegram
 
-O bot continua usando o webhook e as opções de token e Chat ID configuradas na página de configurações. Para ativá-lo:
+Em **Configurações → Telegram**, informe token e Chat ID do bot principal, teste o envio e use **Ativar Bot (Registrar Webhook)**. O endpoint REST de webhook é:
 
-1. Configure token e Chat ID do bot.
-2. Salve as configurações.
-3. Use **Ativar Bot (Registrar Webhook)**.
-4. Envie `/painel` ao bot autorizado para abrir o painel de controles.
+```text
+/wp-json/rpmrdef/v1/telegram-webhook
+```
 
-As permissões do bot continuam limitadas ao Chat ID configurado. Os novos campos de mensagem alteram o texto dos alertas; não alteram comandos, callbacks ou controles do painel.
+O bot autoriza comandos pelo Chat ID configurado. `/painel` abre os controles de proteção. Comandos disponíveis:
 
-## Heurísticas e bloqueios
+| Comando | Ação |
+| --- | --- |
+| `/painel` | Exibe controles para ligar/desligar proteções. |
+| `/ips_liberados`, `/ips_bloqueados` | Lista IPs permitidos ou bloqueados. |
+| `/links_liberados`, `/links_bloqueados` | Lista links permitidos ou bloqueados. |
+| `/add_ip`, `/add_link` | Inicia cadastro de IP ou link e pergunta a lista. |
+| `/batch` | Resume eventos Batch REST e wp-admin não autenticado. |
+| `/ultimos_ataques` | Lista ataques recentes. |
+| `/bruteforce`, `/xmlrpc` | Consulta registros desses relatórios. |
+| `/status` | Resume IPs e navegadores distintos por mês. |
+| `/help` | Exibe a lista de comandos. |
 
-As heurísticas podem ser habilitadas em **Configurações → Proteções**. O nível selecionado em **Avançado** ajusta a quantidade de padrões e os limites de detecção de scanners, erros 404 e taxa de requisições. A mensagem exibida ao visitante é editada no menu **Mensagens**.
+Os alertas usam templates e mensagens configuráveis em **Mensagens**. Placeholders incluem `{message}`, `{type}`, `{ip}`, `{reason}`, `{url}`, `{date}` e `{abuseConfidenceScore}` (este último se aplica ao contexto AbuseIPDB). Campos vazios usam os textos de fallback gerais.
 
-## Desenvolvimento e verificações
+## Logs e dados capturados
+
+Os relatórios incluem atividade de acesso, tentativas de autenticação, eventos Batch REST/wp-admin e requisições XML-RPC. O coletor Batch é executado mesmo quando a proteção geral está desligada. A captura de Batch é limitada a 1 MB por requisição; cabeçalhos e corpo podem conter dados sensíveis enviados pelo cliente. Restrinja o acesso aos relatórios e aplique a política de retenção adequada ao seu site. Falhas de login registram o nome de usuário e metadados do evento; senhas não são persistidas pelo registro de força bruta.
+
+## Páginas de erro HTTP
+
+Os modelos ficam em `block-pages/` e podem ser editados na administração. O plugin também inclui padrões em `block-pages/defaults/`. A edição aceita HTML até 128 KiB e recusa PHP, scripts, formulários, campos, handlers inline e alguns atributos/conteúdos ativos. A prévia usa um iframe isolado. Excluir um arquivo personalizado permite recorrer ao modelo padrão quando aplicável.
+
+## Desenvolvimento
+
+O shortcode `[rpmrdef_help title="Ajuda" id="secao"]...[/rpmrdef_help]` cria um bloco de conteúdo de ajuda com título e ID opcionais. O conteúdo interno aceita shortcodes e passa pelo filtro `wp_kses_post`.
 
 Validar o manifesto Composer:
 
@@ -81,4 +129,3 @@ Verificar sintaxe PHP:
 ```sh
 find . -name '*.php' -type f -print0 | xargs -0 -n1 php -l
 ```
-

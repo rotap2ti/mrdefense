@@ -136,7 +136,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
 add_action('login_init', 'rpmrdef_2fa_handle_code_submission', 1);
 
 add_action('rest_api_init', function () {
-    register_rest_route('mrdef/v1', '/telegram-webhook', [
+    register_rest_route('rpmrdef/v1', '/telegram-webhook', [
         'methods'             => 'POST',
         'callback'            => 'rpmrdef_telegram_webhook_handle',
         'permission_callback' => 'rpmrdef_telegram_webhook_permission',
@@ -204,54 +204,3 @@ add_action('wp_ajax_rpmrdef_store_features', 'rpmrdef_ajax_store_features' );
  */
 
 add_action('wp_login_failed', 'rpmrdef_notify_whitelist_login_failure', 10, 1 );
-
-/*
-
-add_action('wp_ajax_rpmrdef_view_log', function () {
-
-    check_ajax_referer('rpmrdef_bforce_nonce', 'nonce');
-
-    global $wpdb;
-    $table = $wpdb->prefix . RPMRDEF_TABLE_BFORCE;
-    $id = absint($_POST['id']);
-    $log = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ) );
-    if (!$log) { wp_send_json_error('Registro não encontrado'); }
-
-    ob_start(); ?>
-    <table class="table table-bordered">
-        <tr><th>IP</th><td><?php echo esc_html($log->ip); ?></td></tr>
-        <tr><th>Data</th><td><?php echo esc_html($log->data); ?></td></tr>
-        <tr><th>User</th><td><?php echo esc_html($log->log); ?></td></tr>
-        <tr><th>Password</th><td><?php echo esc_html($log->pwd); ?></td></tr>
-    </table>
-    <?php
-    wp_send_json_success(ob_get_clean());
-
-});
-
-add_action('wp_ajax_rpmrdef_soft_delete', function () {
-
-    check_ajax_referer('rpmrdef_bforce_nonce', 'nonce');
-    
-    global $wpdb;
-    $table = $wpdb->prefix . RPMRDEF_TABLE_BFORCE;
-    $id = absint($_POST['id']);
-    $updated = $wpdb->delete( $table, ['id' => $id], ['%s'] );
-    if ($updated === false) { wp_send_json_error('Erro ao excluir'); }
-    wp_send_json_success();
-
-});
-
-
-add_action('rest_api_init', function () {
-
-// --- Endpoint que recebe os updates do Telegram --------------------------
-
-    register_rest_route('mrdef/v1', '/telegram-webhook', [
-        'methods'             => 'POST',
-        'callback'            => 'rpmrdef_telegram_webhook_handle',
-        'permission_callback' => 'rpmrdef_telegram_webhook_permission',
-    ]);
-});
-*/
-// --- Botão "Ativar Bot" na página de configurações ------------------------

@@ -10,7 +10,7 @@ function rpmrdef_notify_if_severe(string $ip, string $reason, ?string $bypass = 
     }
 
     // Validação básica do IP
-    if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+    if (!\Longman\IPTools\Ip::isValid($ip)) {
         return ['success' => false, 'message' => 'IP inválido'];
     }
 

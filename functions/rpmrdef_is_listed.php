@@ -10,7 +10,7 @@ function rpmrdef_is_listed($ip, $listed, $isblock) {
      * Valida o IP informado.
      * FILTER_VALIDATE_IP aceita IPv4 e IPv6.
      */
-    if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+    if (!class_exists('Longman\\IPTools\\Ip') || !\Longman\IPTools\Ip::isValid($ip)) {
         return false;
     }
 
@@ -86,13 +86,13 @@ function rpmrdef_is_listed($ip, $listed, $isblock) {
         /*
          * IP individual.
          */
-        if (filter_var($candidate, FILTER_VALIDATE_IP)) {
+        if (\Longman\IPTools\Ip::isValid($candidate)) {
 
             /*
              * Evita comparação entre representações diferentes
              * de IPv4/IPv6.
              */
-            if (inet_pton($candidate) === inet_pton($ip)) {
+            if (\Longman\IPTools\Ip::match($ip, $candidate)) {
                 return true;
             }
 

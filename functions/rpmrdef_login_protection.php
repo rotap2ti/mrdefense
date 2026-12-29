@@ -9,7 +9,7 @@ function rpmrdef_login_attempt_count(string $ip): int {
 
 function rpmrdef_login_block_ip(string $ip): void {
     if (!(int) get_option('rpmrdef_enabled', 0)) return;
-    if (!filter_var($ip, FILTER_VALIDATE_IP) || rpmrdef_is_listed($ip, 'white', 'não')) return;
+    if (!\Longman\IPTools\Ip::isValid($ip) || rpmrdef_is_listed($ip, 'white', 'não')) return;
     global $wpdb;
     $table = $wpdb->prefix . RPMRDEF_TABLE_IPCONTROL;
     $wpdb->query($wpdb->prepare(
