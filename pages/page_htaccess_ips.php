@@ -20,7 +20,7 @@ function rpmrdef_htaccess_denied_ips($refresh = false) {
             foreach ($lines as $line) {
                 if (preg_match('/^\s*deny\s+from\s+([^\s#]+)\s*(?:#.*)?$/i', $line, $match)) {
                     $ip = trim($match[1]);
-                    if (\Longman\IPTools\Ip::isValid($ip)) {
+                    if (filter_var($ip, FILTER_VALIDATE_IP)) {
                         $ips[] = $ip;
                     }
                 }
@@ -47,7 +47,7 @@ function rpmrdef_htaccess_unlisted_ips() {
     $unlisted = [];
     foreach ((array) $logged_ips as $ip) {
         $ip = trim((string) $ip);
-        if (\Longman\IPTools\Ip::isValid($ip) && !in_array($ip, $present, true)) {
+        if (filter_var($ip, FILTER_VALIDATE_IP) && !in_array($ip, $present, true)) {
             $unlisted[] = $ip;
         }
     }
@@ -110,7 +110,7 @@ function rpmrdef_htaccess_include_ip() {
     foreach ($submitted_ips as $candidate) {
         if (!is_string($candidate)) { continue; }
         $ip = trim(sanitize_text_field($candidate));
-        if (\Longman\IPTools\Ip::isValid($ip)) { $ips[] = $ip; }
+        if (filter_var($ip, FILTER_VALIDATE_IP)) { $ips[] = $ip; }
     }
     $ips = array_values(array_unique($ips));
     if (!$ips) { wp_die(esc_html__('Nenhum endereço IP válido foi selecionado.', 'mr-defense')); }
@@ -128,7 +128,7 @@ function rpmrdef_htaccess_include_ip() {
     if ($contents === false) { flock($handle, LOCK_UN); fclose($handle); wp_die(esc_html__('Falha ao ler o .htaccess.', 'mr-defense')); }
     $present = [];
     foreach (preg_split('/\r\n|\n|\r/', $contents) as $line) {
-        if (preg_match('/^\s*deny\s+from\s+([^\s#]+)\s*(?:#.*)?$/i', $line, $match) && \Longman\IPTools\Ip::isValid($match[1])) {
+        if (preg_match('/^\s*deny\s+from\s+([^\s#]+)\s*(?:#.*)?$/i', $line, $match) && filter_var($match[1], FILTER_VALIDATE_IP)) {
             $present[] = $match[1];
         }
     }

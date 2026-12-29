@@ -17,7 +17,7 @@ function rpmrdef_add_my_ip_ajax() {
 
     $ip = isset($_POST['ip']) ? sanitize_text_field($_POST['ip']) : '';
 
-    if (!$ip || !\Longman\IPTools\Ip::isValid($ip)) {
+    if (!$ip || !filter_var($ip, FILTER_VALIDATE_IP)) {
         wp_send_json_error('IP inválido');
     }
 

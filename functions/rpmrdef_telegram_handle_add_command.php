@@ -15,7 +15,7 @@ function rpmrdef_telegram_handle_add_command(int $chat_id, string $command, stri
     $list_label = ($list === 'white') ? 'Whitelist' : 'Blacklist';
 
     if ($command === '/add_ip') {
-        if (!\Longman\IPTools\Ip::isValid($value)) {
+        if (!filter_var($value, FILTER_VALIDATE_IP)) {
             rpmrdef_telegram_reply($chat_id, '⚠️ IP inválido: <code>' . esc_html($value) . '</code>');
             return;
         }

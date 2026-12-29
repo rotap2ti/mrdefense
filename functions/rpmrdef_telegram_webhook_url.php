@@ -3,6 +3,6 @@
 if (!defined('ABSPATH')) { exit; }
 
 function rpmrdef_telegram_webhook_url(): string {
-    return rest_url('rpmrdef/v1/telegram-webhook');
+    return rest_url('mrdef/v1/telegram-webhook');
 }
 

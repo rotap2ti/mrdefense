@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) { exit; }
 /** Look up cached IP geography first, then the configured ipgeolocation.io API. */
 function rpmrdef_ip_geo_lookup(string $ip): array {
     global $wpdb;
-    if (!\Longman\IPTools\Ip::isValid($ip)) return [];
+    if (!filter_var($ip, FILTER_VALIDATE_IP)) return [];
     $table = $wpdb->prefix . 'rpmrdef_ip_geo_cache';
     $row = $wpdb->get_row($wpdb->prepare("SELECT country_code2, isp, updated_at FROM {$table} WHERE ip = %s", $ip), ARRAY_A);
     $updated = is_array($row) ? strtotime((string) $row['updated_at'] . ' UTC') : false;

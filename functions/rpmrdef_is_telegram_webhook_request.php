@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) { exit; }
 
 function rpmrdef_is_telegram_webhook_request(): bool {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '';
-    if (strpos($path, '/wp-json/rpmrdef/v1/telegram-webhook') === false) {
+    if (strpos($path, '/wp-json/mrdef/v1/telegram-webhook') === false) {
         return false;
     }
 

@@ -57,7 +57,7 @@ $rpmrdef_val = [
         }
         $trusted_proxy_raw = sanitize_textarea_field(wp_unslash($_POST['rpmrdef_trusted_proxy_ips'] ?? ''));
         $trusted_proxy_ips = preg_split('/[\r\n,]+/', $trusted_proxy_raw);
-        $trusted_proxy_ips = array_values(array_unique(array_filter(array_map('trim', $trusted_proxy_ips), static fn($proxy_ip) => \Longman\IPTools\Ip::isValid($proxy_ip))));
+        $trusted_proxy_ips = array_values(array_unique(array_filter(array_map('trim', $trusted_proxy_ips), static fn($proxy_ip) => filter_var($proxy_ip, FILTER_VALIDATE_IP))));
         update_option('rpmrdef_trusted_proxy_ips', $trusted_proxy_ips, false);
         $telegram_chat_id = trim((string) get_option('rpmrdef_telegram_chat_id', ''));
         $telegram_token = trim((string) get_option('rpmrdef_telegram_token', ''));

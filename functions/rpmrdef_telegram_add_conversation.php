@@ -60,7 +60,7 @@ function rpmrdef_telegram_handle_add_conversation($message): bool
     if ($state['step'] === 'value') {
         $value = trim($text, " \t\n\r\0\x0B()");
         if ($state['type'] === 'ip') {
-            $valid = \Longman\IPTools\Ip::isValid($value);
+            $valid = filter_var($value, FILTER_VALIDATE_IP) !== false;
         } else {
             // Aceita o caminho como wp-admin/ e armazena a forma canônica /wp-admin/.
             if ($value !== '' && $value[0] !== '/') {
